@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>知识库导出 — 2026-04-27 20:27</title>
+<style>
+  :root {
+    --bg: #fafafa;
+    --card-bg: #ffffff;
+    --text: #1a1a1a;
+    --text-muted: #666;
+    --border: #e0e0e0;
+    --accent: #2563eb;
+    --accent-light: #eff6ff;
+    --code-bg: #f4f4f5;
+    --tag-bg: #f0f0f0;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, "Noto Sans SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+
+  /* ── Header ── */
+  .header {
+    text-align: center;
+    padding: 40px 0 30px;
+    border-bottom: 2px solid var(--border);
+    margin-bottom: 30px;
+  }
+  .header h1 { font-size: 28px; color: var(--accent); }
+  .header p { color: var(--text-muted); font-size: 14px; margin-top: 8px; }
+
+  /* ── TOC ── */
+  .toc {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px 24px;
+    margin-bottom: 30px;
+  }
+  .toc h2 { font-size: 18px; margin-bottom: 12px; }
+  .toc ul { list-style: none; padding: 0; columns: 2; column-gap: 30px; }
+  .toc li { margin: 4px 0; }
+  .toc a {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 14px;
+  }
+  .toc a:hover { text-decoration: underline; }
+  .toc .toc-meta {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-left: 6px;
+  }
+
+  /* ── Page Cards ── */
+  .page {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 24px 28px;
+    margin-bottom: 20px;
+    page-break-inside: avoid;
+  }
+  .page h2 {
+    font-size: 22px;
+    margin-bottom: 4px;
+    color: var(--accent);
+  }
+  .page-meta {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .page-meta .tag {
+    display: inline-block;
+    background: var(--tag-bg);
+    padding: 1px 8px;
+    border-radius: 4px;
+    margin: 2px 3px;
+    font-size: 11px;
+  }
+
+  /* ── Content ── */
+  .content h3 { font-size: 17px; margin: 18px 0 8px; }
+  .content h4 { font-size: 15px; margin: 14px 0 6px; }
+  .content p { margin: 8px 0; text-align: justify; }
+  .content ul, .content ol { margin: 6px 0 6px 20px; }
+  .content li { margin: 3px 0; }
+  .content code {
+    background: var(--code-bg);
+    padding: 2px 5px;
+    border-radius: 3px;
+    font-size: 13px;
+    font-family: "SF Mono", "Consolas", monospace;
+  }
+  .content pre {
+    background: var(--code-bg);
+    padding: 14px 16px;
+    border-radius: 6px;
+    overflow-x: auto;
+    margin: 10px 0;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .content pre code { background: none; padding: 0; }
+  .content blockquote {
+    border-left: 3px solid var(--accent);
+    background: var(--accent-light);
+    padding: 10px 14px;
+    margin: 10px 0;
+    border-radius: 0 4px 4px 0;
+    color: #444;
+  }
+  .content hr { margin: 20px 0; border: none; border-top: 1px solid var(--border); }
+  .content a.wikilink {
+    color: var(--accent);
+    text-decoration: none;
+    border-bottom: 1px dashed var(--accent);
+  }
+  .content a.external-link { color: #059669; }
+  .content img.embed-img { max-width: 100%; height: auto; border-radius: 4px; margin: 10px 0; }
+  .content table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 10px 0;
+    font-size: 14px;
+  }
+  .content th, .content td {
+    border: 1px solid var(--border);
+    padding: 8px 10px;
+    text-align: left;
+  }
+  .content th { background: var(--tag-bg); font-weight: 600; }
+
+  /* ── Footer ── */
+  .footer {
+    text-align: center;
+    padding: 30px 0;
+    color: var(--text-muted);
+    font-size: 12px;
+    border-top: 1px solid var(--border);
+    margin-top: 30px;
+  }
+
+  /* ── Print Styles ── */
+  @media print {
+    body { background: white; padding: 0; max-width: 100%; }
+    .page { break-inside: avoid; border: 1px solid #ddd; }
+    .toc ul { columns: 1; }
+    .header { padding: 20px 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Karpathy LLM Wiki — 知识库导出</h1>
+  <p>生成时间：2026-04-27 20:27 | 共 24 个页面</p>
+</div>
+
+<div class="toc">
+  <h2>📖 目录</h2>
+  <ul>
+    <li><a href="#习近平">习近平</a><span class="toc-meta">[实体/习近平.md]</span></li>
+    <li><a href="#刘知远">刘知远</a><span class="toc-meta">[实体/刘知远.md]</span></li>
+    <li><a href="#孔子">孔子</a><span class="toc-meta">[实体/孔子.md]</span></li>
+    <li><a href="#朱熹">朱熹</a><span class="toc-meta">[实体/朱熹.md]</span></li>
+    <li><a href="#郑蕾">郑蕾</a><span class="toc-meta">[实体/郑蕾.md]</span></li>
+    <li><a href="#黄亚婷">黄亚婷</a><span class="toc-meta">[实体/黄亚婷.md]</span></li>
+    <li><a href="#AI工具认知影响调研报告">效率的代价：AI工具对大学生深度阅读与独立思考能力的侵蚀性影响调研报告</a><span class="toc-meta">[来源/AI工具认知影响调研报告.md]</span></li>
+    <li><a href="#传统礼仪现代性转化">礼之"意"与"仪"：从跪拜礼看传统礼仪的现代性转化</a><span class="toc-meta">[来源/传统礼仪现代性转化.md]</span></li>
+    <li><a href="#思政课报告格式要求">思政课报告格式要求（学校官方标准）</a><span class="toc-meta">[来源/思政课报告格式要求.md]</span></li>
+    <li><a href="#AI工具">AI工具</a><span class="toc-meta">[概念/AI工具.md]</span></li>
+    <li><a href="#创造性转化">创造性转化</a><span class="toc-meta">[概念/创造性转化.md]</span></li>
+    <li><a href="#和">和</a><span class="toc-meta">[概念/和.md]</span></li>
+    <li><a href="#思维外包">思维外包</a><span class="toc-meta">[概念/思维外包.md]</span></li>
+    <li><a href="#批判性思维">批判性思维</a><span class="toc-meta">[概念/批判性思维.md]</span></li>
+    <li><a href="#敬">敬</a><span class="toc-meta">[概念/敬.md]</span></li>
+    <li><a href="#文化自信">文化自信</a><span class="toc-meta">[概念/文化自信.md]</span></li>
+    <li><a href="#深度阅读">深度阅读</a><span class="toc-meta">[概念/深度阅读.md]</span></li>
+    <li><a href="#清醒的沉溺">清醒的沉溺</a><span class="toc-meta">[概念/清醒的沉溺.md]</span></li>
+    <li><a href="#独立思考">独立思考</a><span class="toc-meta">[概念/独立思考.md]</span></li>
+    <li><a href="#理性懒惰">理性懒惰</a><span class="toc-meta">[概念/理性懒惰.md]</span></li>
+    <li><a href="#礼">礼</a><span class="toc-meta">[概念/礼.md]</span></li>
+    <li><a href="#认知范式">认知范式</a><span class="toc-meta">[概念/认知范式.md]</span></li>
+    <li><a href="#诚">诚</a><span class="toc-meta">[概念/诚.md]</span></li>
+    <li><a href="#跪拜礼">跪拜礼</a><span class="toc-meta">[概念/跪拜礼.md]</span></li>
+  </ul>
+</div>
+
+<div class="page" id="习近平">
+  <h2>习近平</h2>
+  <div class="page-meta">📅 2026-04-23 | 🏷 entity<br><span class="tag">中国政治</span><span class="tag">领导人</span><span class="tag">思想</span></div>
+  <div class="content">
+<h2>Description</h2>
+<p>习近平（Xi Jinping，1953—），现任中国共产党中央委员会总书记、中华人民共和国主席、中央军事委员会主席。习近平新时代中国特色社会主义思想是党和国家长期坚持的指导思想。在文化领域，习近平创造性提出了"创造性转化、创新性发展"（"两创"方针）以及"第二个结合"（马克思主义基本原理同中华优秀传统文化相结合）等重要理论论述，为传统礼仪的现代转化提供了理论指引。</p>
+<h2>Key Contributions</h2>
+<ul>
+<li>提出"创造性转化、创新性发展"方针，为传统文化现代化指明方向</li>
+<li>提出"第二个结合"——马克思主义基本原理同中华优秀传统文化相结合</li>
+<li>强调文化自信是"四个自信"的重要组成部分</li>
+<li>推动构建中国特色社会主义文化发展道路</li>
+</ul>
+<h2>Related Concepts</h2>
+<ul>
+<li><a href="#创造性转化" class="wikilink">创造性转化</a></li>
+<li><a href="#文化自信" class="wikilink">文化自信</a></li>
+</ul>
+<h2>参考来源</h2>
+<ul>
+<li><a href="#传统礼仪现代性转化" class="wikilink">传统礼仪现代性转化</a></li>
+</ul>
+  </div>
+</div>
+
+<div class="page" id="刘知远">
+  <h2>刘知远</h2>
+  <div class="page-meta">📅 2026-04-23 | 🏷 entity<br><span class="tag">人工智能</span><span class="tag">清华大学</span><span class="tag">学者</span></div>
+  <div class="content">
+<h2>Description</h2>
+<p>刘知远（Liu Zhiyuan），清华大学计算机科学与技术系副教授，主要研究方向为自然语言处理、大语言模型与人工智能。在AI教育应用的讨论中，他指出了AI的"谄媚"与"幻觉"问题依然存在，强调学生绝不能放弃主观能动性。</p>
+<h2>Key Contributions</h2>
+<ul>
+<li>指出AI存在"谄媚"（迎合用户偏好）与"幻觉"（生成不准确内容）两大核心问题</li>
+<li>强调学生在AI时代保持主观能动性的必要性</li>
+</ul>
+<h2>Related Concepts</h2>
+<ul>
+<li><a href="#AI工具" class="wikilink">AI工具</a></li>
+<li><a href="#批判性思维" class="wikilink">批判性思维</a></li>
+</ul>
+<h2>参考来源</h2>
+<ul>
+<li><a href="#AI工具认知影响调研报告" class="wikilink">AI工具认知影响调研报告</a></li>
+</ul>
+  </div>
+</div>
+
+<div class="page" id="孔子">
+  <h2>孔子</h2>
+  <div class="page-meta">📅 2026-04-23 | 🏷 entity<br><span class="tag">儒家</span><span class="tag">中国哲学</span><span class="tag">思想家</span></div>
+  <div class="content">
+<h2>Description</h2>
+<p>孔子（Confucius，公元前551—前479），名丘，字仲尼，儒家学派创始人，中国古代最伟大的思想家、教育家。其核心思想以"仁"和"礼"为中心，强调"克己复礼为仁"。他的言行录《论语》是中华文化的核心经典。</p>
+<h2>Key Contributions</h2>
+<ul>
+<li>创立儒家学派，奠定了中华礼乐文明的思想基础</li>
+<li>提出"仁者爱人"、"己所不欲，勿施于人"等普世伦理原则</li>
+<li>整理六经（《诗》《书》《礼》《乐》《易》《春秋》），传承上古文化</li>
+<li>强调"礼"的精神内核——"人而不仁，如礼何"（《论语·八佾》）</li>
+<li>"礼之用，和为贵"（《论语·学而》）——界定礼与和的辩证关系</li>
+</ul>
+<h2>Related Concepts</h2>
+<ul>
+<li><a href="#礼" class="wikilink">礼</a></li>
+<li><a href="#敬" class="wikilink">敬</a></li>
+<li><a href="#和" class="wikilink">和</a></li>
+</ul>
+<h2>参考来源</h2>
+<ul>
+<li><a href="#传统礼仪现代性转化" class="wikilink">传统礼仪现代性转化</a></li>
+</ul>
+  </div>
+</div>
+
+<div class="page" id="朱熹">
+  <h2>朱熹</h2>
+  <div class="page-meta">📅 2026-04-23 | 🏷 entity<br><span class="tag">儒家</span><span class="tag">宋明理学</span><span class="tag">思想家</span></div>
+  <div class="content">
+<h2>Description</h2>
+<p>朱熹（Zhu Xi，1130—1200），南宋著名理学家，宋明理学的集大成者。他继承并发展了二程（程颢、程颐）的理学思想，建立了以"理"为核心的哲学体系。在礼仪研究方面，朱熹对古代礼制的考证和对《仪礼》的注释具有重要学术价值，特别是在考证跪拜礼的起源时，指出其源于古人"席地而坐"的生活习俗。</p>
+<h2>Key Contributions</h2>
+<ul>
+<li>集宋代理学之大成，建立以"理"为核心的哲学体系</li>
+<li>对古代礼制有系统考证——指出跪拜礼源于古人席地而坐的生活习俗（"古人坐於地，未必是盘足，必是跪。以其惯了，故脚不痛，所以拜时易也"）</li>
+<li>编著《仪礼经传通解》，系统整理儒家礼学经典</li>
+<li>其礼学思想对后世传统礼仪研究产生深远影响</li>
+</ul>
+<h2>Related Concepts</h2>
+<ul>
+<li><a href="#礼" class="wikilink">礼</a></li>
+<li><a href="#跪拜礼" class="wikilink">跪拜礼</a></li>
+</ul>
+<h2>参考来源</h2>
+<ul>
+<li><a href="#传统礼仪现代性转化" class="wikilink">传统礼仪现代性转化</a></li>
+</ul>
+  </div>
+</div>
+
+<div class="page" id="郑蕾">
+  <h2>郑蕾</h2>
+  <div class="page-meta">📅 2026-04-23 | 🏷 entity<br><span class="tag">北京大学</span><span class="tag">教育学</span><span class="tag">学者</span></div>
+  <div class="content">
+<h2>Description</h2>
+<p>郑蕾（Zheng Lei），北京大学教育学院助理教授，研究方向涉及教育技术与学习科学。在AI教育应用的讨论中，她提出了"AI反馈镜像论"——"AI的反馈是镜像式的，你强它也强，你弱它更弱"，强调学生自身批判性思维与学习能力在与AI互动中的决定性作用。</p>
+<h2>Key Contributions</h2>
+<ul>
+<li>提出"AI反馈镜像论"——AI的输出质量取决于使用者的能力水平</li>
+<li>强调阅读中人际互动的重要性："'和谁一起读、一起讨论'有时候比'读什么、怎么读'带来的影响更大"</li>
+</ul>
+<h2>Related Concepts</h2>
+<ul>
+<li><a href="#AI工具" class="wikilink">AI工具</a></li>
+<li><a href="#批判性思维" class="wikilink">批判性思维</a></li>
+<li><a href="#深度阅读" class="wikilink">深度阅读</a></li>
+</ul>
+<h2>参考来源</h2>
+<ul>
+<li><a href="#AI工具认知影响调研报告" class="wikilink">AI工具认知影响调研报告</a></li>
+</ul>
+  </div>
+</div>
+
+<div class="page" id="黄亚婷">
+  <h2>黄亚婷</h2>
+  <div class="page-meta">📅 2026-04-23 | 🏷 entity<br><span class="tag">浙江大学</span><span class="tag">教育学</span><span class="tag">学者</span></div>
+  <div class="content">
+<h2>Description</h2>
+<p>黄亚婷（Huang Yating），浙江大学研究员，研究方向涉及高等教育评价与学习评估。在AI教育应用的讨论中，她主张教育评价应"更多地去看重高阶能力、能力本位的素养导向的过程性评价"。</p>
+<h2>Key Contributions</h2>
+<ul>
+<li>倡导改革教育评价体系：从"产出导向"转向"过程与能力本位"</li>
+<li>主张以素养导向的过程性评价替代传统的结果评价</li>
+</ul>
+<h2>Related Concepts</h2>
+<ul>
+<li><a href="#AI工具" class="wikilink">AI工具</a></li>
+<li><a href="#独立思考" class="wikilink">独立思考</a></li>
+</ul>
+<h2>参考来源</h2>
+<ul>
+<li><a href="#AI工具认知影响调研报告" class="wikilink">AI工具认知影响调研报告</a></li>
+</ul>
+  </div>
+</div>
+
+<div class="page" id="AI工具认知影响调研报告">
+  <h2>效率的代价：AI工具对大学生深度阅读与独立思考能力的侵蚀性影响调研报告</h2>
+  <div class="page-meta">📅 2025-11-18 | 🏷 source<br><span class="tag">AI工具</span><span class="tag">深度阅读</span><span class="tag">独立思考</span><span class="tag">高等教育</span><span class="tag">认知范式</span></div>
+  <div class="content">
+<h2>内容摘要</h2>
+<blockquote>⚠ <strong>来源说明</strong>：本文档为大学毛概课程实践调研报告，存放在 <code>raw/articles/</code> 路径下，非公开来源，无 source_url。</blockquote>
+<p>基于118名大学生的问卷调研，研究AI工具（ChatGPT、文心一言、Kimi等）对大学生深度阅读与独立思考能力的侵蚀性影响。研究发现超过60%的学生依赖AI总结或跳读（"AI中介化浅读"），超过65%的学生在复杂任务启动时优先求助AI（"思维外包化"），近40%的学生缺乏对AI内容的批判性核查（"理性懒惰"）。约62%的学生虽清醒意识到AI可能导致"灵感剥夺"，却在绩效压力下难以抗拒——陷入"清醒的沉溺"。报告提出构建以"人类主导"为核心的"批判性协作"范式作为应对之道，从元认知监控、评价体系改革、教师角色重塑三个维度协同发力。</p>
+<h2>核心要点</h2>
+<ul>
+<li>认知范式转移：从"沉浸式钻研"到"效率导向的浅尝"——"摘要一代"崛起</li>
+<li>83.9%的学生难以忍受原速观看知识类长视频；近60%难以静心长时间阅读纸质书</li>
+<li>思维过程外包：65.26%的学生将AI作为复杂任务的启动"第一触点"</li>
+<li>"知行分离"：60%意识AI可能导致"灵感错失"，但40%基本不核查AI输出</li>
+<li>"清醒的沉溺"：在绩效压力与效率红利面前难以抗拒技术依赖</li>
+<li>提出"批判性协作"新范式：强化元认知监控 + 重构评价体系 + 重塑教师角色</li>
+<li>报告指出AI的普及如同"压力测试"，暴露了高等教育中长期存在的结构性矛盾</li>
+<li>引用《自然》杂志研究：AI会使学生变得懒惰并限制人脑思维能力</li>
+</ul>
+<h2>提取的概念</h2>
+<ul>
+<li><a href="#AI工具" class="wikilink">AI工具</a> — AI工具</li>
+<li><a href="#深度阅读" class="wikilink">深度阅读</a> — 深度阅读</li>
+<li><a href="#独立思考" class="wikilink">独立思考</a> — 独立思考</li>
+<li><a href="#思维外包" class="wikilink">思维外包</a> — 思维外包</li>
+<li><a href="#批判性思维" class="wikilink">批判性思维</a> — 批判性思维</li>
+<li><a href="#理性懒惰" class="wikilink">理性懒惰</a> — 理性懒惰</li>
+<li><a href="#清醒的沉溺" class="wikilink">清醒的沉溺</a> — 清醒的沉溺</li>
+<li><a href="#认知范式" class="wikilink">认知范式</a> — 认知范式</li>
+</ul>
+<h2>提取的实体</h2>
+<ul>
+<li><a href="#刘知远" class="wikilink">刘知远</a> — 刘知远（清华大学副教授）</li>
+<li><a href="#郑蕾" class="wikilink">郑蕾</a> — 郑蕾（北京大学助理教授）</li>
+<li><a href="#黄亚婷" class="wikilink">黄亚婷</a> — 黄亚婷（浙江大学教授）</li>
+</ul>
+<h2>矛盾分歧</h2>
+<p>_本来源无内部矛盾。但该报告揭示了AI工具使用中的核心张力：效率提升 vs 认知能力侵蚀之间的悖论——学生清醒地依赖AI，明知危害却难以抗拒。_</p>
+<h2>个人笔记</h2>
+<p>_该文档为一份完整的社会调研报告，格式规范（含封面、目录、摘要、正文、参考文献、附录），可作为"社会调研报告模板"的参考蓝本。_</p>
+  </div>
+</div>
+
+<div class="page" id="传统礼仪现代性转化">
+  <h2>礼之"意"与"仪"：从跪拜礼看传统礼仪的现代性转化</h2>
+  <div class="page-meta">📅 2026-01-06 | 🏷 source<br><span class="tag">传统礼仪</span><span class="tag">跪拜礼</span><span class="tag">创造性转化</span><span class="tag">文化自信</span></div>
+  <div class="content">
+<h2>内容摘要</h2>
+<blockquote>⚠ <strong>来源说明</strong>：本文档为大学考查课期末作业，存放在 <code>raw/articles/</code> 路径下，非公开来源，无 source_url。</blockquote>
+<p>本文以中国传统跪拜礼为切入点，探讨礼仪中"仪"（外在形式）与"意"（精神内涵）的复杂关系及其在现代社会面临的转化课题。通过历史梳理（从先秦席地而坐的平等互敬，到宋元明清被皇权灌注为等级符号），揭示跪拜礼从生活之"仪"异化为等级之"符"的过程，指出当代争议的根源在于形式对精神的僭越。文章主张传统礼仪的现代转化应在习近平新时代中国特色社会主义思想（特别是"创造性转化、创新性发展"及"第二个结合"）指引下，通过"内核萃取—形式创新—构建文化自信"的三位一体路径实现。</p>
+<h2>核心要点</h2>
+<ul>
+<li>跪拜礼源于古人"席地而坐"的生活习俗，最初是人格对等的互敬之礼，"拜"是核心，"跪"是姿势</li>
+<li>宋元以降，高足坐具普及 + 专制皇权强化，跪拜被改造为单向度的等级尊卑符号</li>
+<li>当代争议（如2023年河南学生跪拜班主任事件）的本质是"意"与"仪"的分离——形式僭越了精神</li>
+<li>"礼"的核心精神在于"敬"、"和"、"诚"，而非外在形式</li>
+<li>成功的现代转化需要"取其神而变其形"——守"敬诚"之正，创"表达"之新</li>
+<li>转化路径：国家层面典礼制度化 → 社会层面生活化治理化 → 个体层面情境化生活化</li>
+<li>真正的文化自信应超越情感怀旧，走向理性创新与开放融合</li>
+<li>"折角红包"案例是成功的民间形式创新范例</li>
+</ul>
+<h2>提取的概念</h2>
+<ul>
+<li><a href="#礼" class="wikilink">礼</a> — 礼（核心概念）</li>
+<li><a href="#敬" class="wikilink">敬</a> — 敬</li>
+<li><a href="#和" class="wikilink">和</a> — 和</li>
+<li><a href="#诚" class="wikilink">诚</a> — 诚</li>
+<li><a href="#创造性转化" class="wikilink">创造性转化</a> — 创造性转化</li>
+<li><a href="#文化自信" class="wikilink">文化自信</a> — 文化自信</li>
+<li><a href="#跪拜礼" class="wikilink">跪拜礼</a> — 跪拜礼</li>
+</ul>
+<h2>提取的实体</h2>
+<ul>
+<li><a href="#孔子" class="wikilink">孔子</a> — 孔子</li>
+<li><a href="#朱熹" class="wikilink">朱熹</a> — 朱熹</li>
+<li><a href="#习近平" class="wikilink">习近平</a> — 习近平</li>
+</ul>
+<h2>矛盾分歧</h2>
+<p>_本来源无内部矛盾，但反映了传统礼仪现代转化中的核心张力：不同立场对跪拜礼的解读存在分歧（尊师重道 vs 复辟等级尊卑）。_</p>
+<h2>个人笔记</h2>
+<p>_该论文采用标准中文学术论文结构，可作为"中文学术论文模板"的参考蓝本。_</p>
+  </div>
+</div>
+
+<div class="page" id="思政课报告格式要求">
+  <h2>思政课报告格式要求（学校官方标准）</h2>
+  <div class="page-meta">📅 2026-04-25 | 🏷 source<br><span class="tag">思政课</span><span class="tag">报告格式</span><span class="tag">排版规范</span><span class="tag">官方标准</span></div>
+  <div class="content">
+<h2>内容摘要</h2>
+<p>该文档为学校官方发布的《习近平新时代中国特色社会主义思想概论》课程实践调研报告的格式规范。文档以样例形式详细规定了封面排版、摘要/关键词格式、正文层级标题样式、参考文献格式等全套排版标准。其中摘要、关键词、正文标题使用黑体四号加【】括号标识；一级标题使用四号宋体加粗"一、"格式；二级标题使用小四号宋体"1、"格式；正文使用五号宋体、1.5倍行距、首行缩进2字符；参考文献使用小四号加粗标题、五号宋体内容、固定值20磅行距。封面需包含课程名称、学期、报告类型、题目、姓名、学号、任课教师、上课时间等字段。</p>
+<h2>核心要点</h2>
+<ul>
+<li>课程名使用宋体18pt加粗（小二号），覆盖课程名称、学期、报告类型三行</li>
+<li>封面填空字段（题目/姓名/学号/教师/时间）使用微软雅黑14pt（四号）</li>
+<li>正文首页顶部：论文题目宋体三号(16pt)加粗居中，姓名学号五号(10.5pt)居中</li>
+<li>摘要/关键词/正文标题：黑体四号(14pt)【】括号，顶格，1.5倍行距，段前0.5行</li>
+<li>正文内容：五号宋体(10.5pt)，首行缩进2字符，1.5倍行距，段前0.5行</li>
+<li>一级标题：四号宋体(14pt)加粗，如"一、XXX"</li>
+<li>二级标题：小四号宋体(12pt)，如"1、XXX"</li>
+<li>参考文献标题：宋体小四号(12pt)加粗，行距固定值20磅</li>
+<li>参考文献条目：宋体五号(9pt)，行距固定值20磅</li>
+<li>参考文献覆盖类型：[M]专著、[J]期刊、[D]学位论文、[N]报纸、[C]论文集、[EB/OL]电子文献</li>
+</ul>
+<h2>提取的概念</h2>
+<p>_该文档为纯格式规范，不提取学术概念。_</p>
+<h2>提取的实体</h2>
+<p>_无_</p>
+<h2>矛盾分歧</h2>
+<p>_无_</p>
+<h2>个人笔记</h2>
+<p><strong>重要</strong>：该文档是学校官方标准，所有思政课报告均应以此格式为准。已将完整规范录入 <a href="#论文模板" class="wikilink">论文模板</a> 的"格式三：学校官方思政课报告标准"部分。</p>
+  </div>
+</div>
+
+<div class="page" id="AI工具">
+  <h2>AI工具</h2>
+  <div class="page-meta">📅 2026-04-23 | 🏷 concept | 📚 1 sources |  confidence: low<br><span class="tag">人工智能</span><span class="tag">教育技术</span><span class="tag">工具</span></div>
+  <div class="content">
+<h2>概念定义</h2>
+<p><strong>AI工具（AI Tools / Generative AI Tools）</strong></p>
+<p>指以大型语言模型（LLM）为基础的生成式人工智能应用，如ChatGPT、文心一言、Kimi、讯飞星火等。在教育场景中，AI工具被广泛用于信息搜索、文本总结、灵感激发、文稿撰写、数据处理等任务。其即时性、概括性与顺从性特征，在提升学习效率的同时，也引发了关于"思维外包"、"认知浅表化"和"批判性思维衰退"的深切担忧。</p>
+<h2>核心要点</h2>
+<ul>
+<li>AI工具的使用呈现出"效率至上"的认知范式特征</li>
+<li>大学生中超过65%在复杂任务启动时优先求助AI（"AI优先"原则）</li>
+<li>AI的"谄媚"与"幻觉"问题是使用中的核心风险</li>
+<li>参考文献中引用《自然》杂志研究：AI会使学生变得懒惰并限制人脑思维能力</li>
+<li>应对方向：从"被动侵蚀"到"主动建构"批判性协作范式</li>
+<li>该领域技术迭代快、领域波动性为高</li>
+</ul>
+<h2>个人立场</h2>
+<p>_暂无个人认知_</p>
+<h2>矛盾分歧</h2>
+<p>_暂无分歧_</p>
+<h2>参考来源</h2>
+<ul>
+<li><a href="#AI工具认知影响调研报告" class="wikilink">AI工具认知影响调研报告</a></li>
+</ul>
+<h2>认知演变</h2>
+<ul>
+<li>2026-04-23（1 sources）：初始定义，来源于AI工具对大学生认知影响调研报告</li>
+</ul>
+  </div>
+</div>
+
+<div class="page" id="创造性转化">
+  <h2>创造性转化</h2>
+  <div class="page-meta">📅 2026-04-23 | 🏷 concept | 📚 1 sources |  confidence: low<br><span class="tag">中国政治</span><span class="tag">文化理论</span><span class="tag">马克思主义中国化</span></div>
+  <div class="content">
+<h2>概念定义</h2>
+<p><strong>创造性转化（Creative Transformation / "两创"方针）</strong></p>
+<p>全称"创造性转化、创新性发展"，是习近平新时代中国特色社会主义思想中关于传统文化传承的核心指导方针。其核心要义是：对传统文化进行"去粗取精、去伪存真"的萃取，继承其精华（如"敬"、"诚"、"和"等永恒价值），扬弃其过时的形式（如等级尊卑等封建性因素），并通过融入时代语境的仪式创新，使传统精神内核在现代生活中焕发新生。此方针与"第二个结合"（马克思主义基本原理同中华优秀传统文化相结合）紧密关联。</p>
+<h2>核心要点</h2>
+<ul>
+<li>核心理念："取其神而变其形"——守"敬诚"之正，创"表达"之新</li>
+<li>转化需遵循明确的准则：是否契合现代核心价值观、是否服务于当代人的美好生活</li>
+<li>转化路径三维度：国家层面（典礼制度化）、社会层面（生活化治理化）、个体层面（情境化生活化）</li>
+<li>成功案例：国家功勋荣誉表彰制度、"折角红包"等民间创新</li>
+<li>区别于"复古"和"废除"的二元论，走创造性转化的中间道路</li>
+</ul>
+<h2>个人立场</h2>
+<p>_暂无个人认知_</p>
+<h2>矛盾分歧</h2>
+<p>_暂无分歧_</p>
+<h2>参考来源</h2>
+<ul>
+<li><a href="#传统礼仪现代性转化" class="wikilink">传统礼仪现代性转化</a></li>
+</ul>
+<h2>认知演变</h2>
+<ul>
+<li>2026-04-23（1 sources）：初始定义，来源于学生论文中对传统礼仪现代转化路径的论述</li>
+</ul>
+  </div>
+</div>
+
+<div class="page" id="和">
+  <h2>和</h2>
+  <div class="page-meta">📅 2026-04-23 | 🏷 concept | 📚 1 sources |  confidence: low<br><span class="tag">中国哲学</span><span class="tag">伦理</span><span class="tag">和谐社会</span></div>
+  <div class="content">
+<h2>概念定义</h2>
+<p><strong>和（He / Harmony）</strong></p>
+<p>中华礼乐文化的最高价值追求。"礼之用，和为贵"（《论语·学而》）——礼的作用在于维护和促进社会和谐与人际和谐。儒家认为，礼是根据人之常情来制定规范（"因人情而节文"），以达到"和"的境界。在传统礼仪转化语境中，和是判断礼仪形式合理性的重要标准：礼仪应当促进人际和谐与内心平和，而非强化等级对立。</p>
+<h2>核心要点</h2>
+<ul>
+<li>和是礼的终极目标——礼服务于和，而非和服从于礼</li>
+<li>"礼之用，和为贵"：礼的价值在于其促进和谐的实际效果</li>
+<li>在跪拜礼争议中，和可以作为判断标准：自愿的真情表达可能促进和谐，强制的等级仪式则破坏和谐</li>
+<li>和的追求应与现代社会的平等、尊重价值观相融通</li>
+</ul>
+<h2>个人立场</h2>
+<p>_暂无个人认知_</p>
+<h2>矛盾分歧</h2>
+<p>_暂无分歧_</p>
+<h2>参考来源</h2>
+<ul>
+<li><a href="#传统礼仪现代性转化" class="wikilink">传统礼仪现代性转化</a></li>
+</ul>
+<h2>认知演变</h2>
+<ul>
+<li>2026-04-23（1 sources）：初始定义，来源于对传统礼仪中"和"的价值内涵的提炼</li>
+</ul>
+  </div>
+</div>
+
+<div class="page" id="思维外包">
+  <h2>思维外包</h2>
+  <div class="page-meta">📅 2026-04-23 | 🏷 concept | 📚 1 sources |  confidence: low<br><span class="tag">认知</span><span class="tag">AI</span><span class="tag">教育</span></div>
+  <div class="content">
+<h2>概念定义</h2>
+<p><strong>思维外包（Thinking Outsourcing / Cognitive Outsourcing）</strong></p>
+<p>指个体将原本由自身大脑完成的认知活动（如信息处理、问题分析、方案构思、灵感生成等）转移给外部工具或系统的现象。在AI语境下，思维外包特指学生将阅读、写作、思考等核心学习活动的主要心智劳动交给AI完成，自身退居为AI输出的审核者或编辑者。其极端表现是"任务启动的AI优先原则"——思考尚未开始，先求助AI。</p>
+<h2>核心要点</h2>
+<ul>
+<li>思维外包已从任务执行终端前移至思维起点——问题提出与灵感生成阶段</li>
+<li>AI时代思维外包的特殊性：从"辅助工具"变成了"认知替代"</li>
+<li>伴随"批判性核查缺位"——近40%学生基本不核查AI输出内容</li>
+<li>参考文献中预警：AI可能导致人类决策权的逐渐丧失</li>
+<li>对AI的信任从"工具性信任"滑向"盲目信赖"</li>
+</ul>
+<h2>个人立场</h2>
+<p>_暂无个人认知_</p>
+<h2>矛盾分歧</h2>
+<p>_暂无分歧_</p>
+<h2>参考来源</h2>
+<ul>
+<li><a href="#AI工具认知影响调研报告" class="wikilink">AI工具认知影响调研报告</a></li>
+</ul>
+<h2>认知演变</h2>
+<ul>
+<li>2026-04-23（1 sources）：初始定义，来源于AI工具对大学生思维习惯影响的调研</li>
+</ul>
+  </div>
+</div>
+
+<div class="page" id="批判性思维">
+  <h2>批判性思维</h2>
+  <div class="page-meta">📅 2026-04-23 | 🏷 concept | 📚 1 sources |  confidence: low<br><span class="tag">教育</span><span class="tag">认知</span><span class="tag">思维技能</span></div>
+  <div class="content">
+<h2>概念定义</h2>
+<p><strong>批判性思维（Critical Thinking）</strong></p>
+<p>一种有目的、自我调节的判断过程，包括对证据、概念、方法、标准和脉络的解释、分析、评估和推理。在AI时代，批判性思维的重要性被重新凸显——它不仅是对信息的质疑能力，更是在与AI协作时保持"主体性"的核心能力。报告中清华大学刘知远副教授指出AI存在"谄媚"与"幻觉"问题，学生绝不能放弃主观能动性。北京大学郑蕾助理教授强调"AI的反馈是镜像式的，你强它也强，你弱它更弱"。</p>
+<h2>核心要点</h2>
+<ul>
+<li>批判性思维是抵御"思维外包"的核心防线</li>
+<li>调研发现显著的"知行分离"：明知AI可能出错，但近40%学生不核查</li>
+<li>AI中介化阅读中，文本的细微差别、潜在矛盾等需要批判性思维介入的要素被过滤</li>
+<li>"理性懒惰"的实质是批判性反思这一需要主动耗费认知资源的机制被关闭</li>
+<li>教育应培养学生的"元AI素养"——保持对使用动机的警觉</li>
+</ul>
+<h2>个人立场</h2>
+<p>_暂无个人认知_</p>
+<h2>矛盾分歧</h2>
+<p>_暂无分歧_</p>
+<h2>参考来源</h2>
+<ul>
+<li><a href="#AI工具认知影响调研报告" class="wikilink">AI工具认知影响调研报告</a></li>
+</ul>
+<h2>认知演变</h2>
+<ul>
+<li>2026-04-23（1 sources）：初始定义，来源于AI工具对大学生认知影响调研</li>
+</ul>
+  </div>
+</div>
+
+<div class="page" id="敬">
+  <h2>敬</h2>
+  <div class="page-meta">📅 2026-04-23 | 🏷 concept | 📚 1 sources |  confidence: low<br><span class="tag">中国哲学</span><span class="tag">伦理</span><span class="tag">礼仪</span></div>
+  <div class="content">
+<h2>概念定义</h2>
+<p><strong>敬（Jing / Reverence）</strong></p>
+<p>中华礼文化的核心精神与情感基础。"礼者，敬而已矣"——礼的全部要义在于内心的庄重与诚敬。敬并非单向的卑躬屈膝，而是发自内心的庄重态度，是人与人、人与社会、人与自然相处时应有的基本姿态。"毋不敬"是儒家对一切礼仪行为的根本要求。在传统礼仪研究中，敬被视为区分"礼意"（精神内涵）与"礼仪"（外在形式）的关键维度——当敬的精神被掏空，礼仪沦为空洞的形式。</p>
+<h2>核心要点</h2>
+<ul>
+<li>敬是礼的起点和归宿，是礼的"灵魂"</li>
+<li>在跪拜礼的争议中，判断其合理性的标准在于是否真正体现了敬的精神</li>
+<li>当跪拜被简化为彰显身份尊卑的固定程序时，形式僭越了敬的精神</li>
+<li>"发乎情，止乎礼义"——敬需要恰当的形式来表达，而非相反</li>
+</ul>
+<h2>个人立场</h2>
+<p>_暂无个人认知_</p>
+<h2>矛盾分歧</h2>
+<p>_暂无分歧_</p>
+<h2>参考来源</h2>
+<ul>
+<li><a href="#传统礼仪现代性转化" class="wikilink">传统礼仪现代性转化</a></li>
+</ul>
+<h2>认知演变</h2>
+<ul>
+<li>2026-04-23（1 sources）：初始定义，来源于对传统礼仪中"敬"的精神内涵的提炼</li>
+</ul>
+  </div>
+</div>
+
+<div class="page" id="文化自信">
+  <h2>文化自信</h2>
+  <div class="page-meta">📅 2026-04-23 | 🏷 concept | 📚 1 sources |  confidence: low<br><span class="tag">中国政治</span><span class="tag">文化理论</span><span class="tag">认同</span></div>
+  <div class="content">
+<h2>概念定义</h2>
+<p><strong>文化自信（Cultural Confidence）</strong></p>
+<p>习近平新时代中国特色社会主义思想中"四个自信"之一，指一个国家、一个民族对自身文化价值的充分肯定和积极践行，并对其文化生命力持有的坚定信心。在传统礼仪转化语境中，真正的文化自信被阐述为超越"情感怀旧"与"防御性保护"，转向基于主体性选择的"理性创新"与"开放融合"——自信来源于传统精神在当代社会的真实实践成效，而非对形式符号的机械展演。</p>
+<h2>核心要点</h2>
+<ul>
+<li>文化自信植根于"实践成效"而非"形式符号"——当礼的精神转化为解决现实问题、滋养人际温情的力量时，自信自然生发</li>
+<li>文化自信体现于"守正创新"而非"泥古守旧"——坚守敬诚和等永恒精神（守正），而非拘泥于过时形式（不守旧）</li>
+<li>文化自信成熟于"开放融合"而非"排外自诩"——在与其他文明的对话互鉴中丰富发展自身</li>
+<li>从被动传承到主动创造、从符号依恋到价值践行、从封闭自赏到开放对话的升华之路</li>
+</ul>
+<h2>个人立场</h2>
+<p>_暂无个人认知_</p>
+<h2>矛盾分歧</h2>
+<p>_暂无分歧_</p>
+<h2>参考来源</h2>
+<ul>
+<li><a href="#传统礼仪现代性转化" class="wikilink">传统礼仪现代性转化</a></li>
+</ul>
+<h2>认知演变</h2>
+<ul>
+<li>2026-04-23（1 sources）：初始定义，来源于对传统礼仪转化中文化自信理念的提炼</li>
+</ul>
+  </div>
+</div>
+
+<div class="page" id="深度阅读">
+  <h2>深度阅读</h2>
+  <div class="page-meta">📅 2026-04-23 | 🏷 concept | 📚 1 sources |  confidence: low<br><span class="tag">阅读</span><span class="tag">认知</span><span class="tag">教育</span></div>
+  <div class="content">
+<h2>概念定义</h2>
+<p><strong>深度阅读（Deep Reading）</strong></p>
+<p>一种主动的、沉浸式的、需要持续注意力投入的阅读方式。读者在深度阅读中不仅获取信息，更与文本进行深度对话，理解论证脉络、辨析细微差别、发现潜在矛盾，并进行批判性思考。传统的学术训练建立在"慢思考"与"沉浸式钻研"的基础上。深度阅读的对立面是由AI工具驱动的"AI中介化浅读"——阅读行为被AI总结所中介，从"自主探索"沦为"算法投喂"。</p>
+<h2>核心要点</h2>
+<ul>
+<li>深度阅读的核心特征是"过程价值"——阅读本身即是智力训练</li>
+<li>AI工具正在推动从"逐字精读"到"AI总结先行"的范式转移</li>
+<li>调研显示：超过60%的学生已放弃传统的逐字精读模式</li>
+<li>深度阅读能力的衰退与"理性懒惰""思维外包"形成恶性循环</li>
+<li>"与谁一起读、一起讨论"比"读什么、怎么读"更为重要</li>
+</ul>
+<h2>个人立场</h2>
+<p>_暂无个人认知_</p>
+<h2>矛盾分歧</h2>
+<p>_暂无分歧_</p>
+<h2>参考来源</h2>
+<ul>
+<li><a href="#AI工具认知影响调研报告" class="wikilink">AI工具认知影响调研报告</a></li>
+</ul>
+<h2>认知演变</h2>
+<ul>
+<li>2026-04-23（1 sources）：初始定义，来源于AI工具对大学生阅读习惯影响调研</li>
+</ul>
+  </div>
+</div>
+
+<div class="page" id="清醒的沉溺">
+  <h2>清醒的沉溺</h2>
+  <div class="page-meta">📅 2026-04-23 | 🏷 concept | 📚 1 sources |  confidence: low<br><span class="tag">认知</span><span class="tag">行为</span><span class="tag">AI</span><span class="tag">教育</span></div>
+  <div class="content">
+<h2>概念定义</h2>
+<p><strong>清醒的沉溺（Sober Indulgence）</strong></p>
+<p>个体在清醒认识到某种行为可能带来负面影响的情况下，仍然难以抗拒该行为的状态。在AI工具使用语境中，指大学生能清晰感知到AI对自身思维习惯的潜在侵蚀（超过60%认同AI可能导致"灵感错失"），却在强大的现实压力（绩效评价、效率需求）与效率红利面前难以自拔的矛盾状态。这一概念揭示了AI依赖问题的本质：它并非简单的个体自律问题，而是深嵌于当前教育环境中的系统性、结构性挑战。</p>
+<h2>核心要点</h2>
+<ul>
+<li>核心表现：超过60%学生意识到风险，但仍在绩效压力下持续依赖AI</li>
+<li>根源在于工具理性对价值理性的压倒性优势——"效率至上"的评价体系</li>
+<li>学生的选择在很大程度上是系统性激励导向下的理性结果</li>
+<li>应对须超越个体自律层面，转向教育生态的系统性变革</li>
+<li>AI普及如同一场"压力测试"，暴露了高等教育中长期存在的结构性矛盾</li>
+</ul>
+<h2>个人立场</h2>
+<p>_暂无个人认知_</p>
+<h2>矛盾分歧</h2>
+<p>_暂无分歧_</p>
+<h2>参考来源</h2>
+<ul>
+<li><a href="#AI工具认知影响调研报告" class="wikilink">AI工具认知影响调研报告</a></li>
+</ul>
+<h2>认知演变</h2>
+<ul>
+<li>2026-04-23（1 sources）：初始定义，来源于AI工具使用中大学生知与行的矛盾现象</li>
+</ul>
+  </div>
+</div>
+
+<div class="page" id="独立思考">
+  <h2>独立思考</h2>
+  <div class="page-meta">📅 2026-04-23 | 🏷 concept | 📚 1 sources |  confidence: low<br><span class="tag">教育</span><span class="tag">认知</span><span class="tag">思维</span></div>
+  <div class="content">
+<h2>概念定义</h2>
+<p><strong>独立思考（Independent Thinking）</strong></p>
+<p>个体不依赖外部权威或工具，自主进行问题界定、信息分析、推理判断和观点生成的能力。在高等教育中，独立思考被视为核心培养目标之一。在AI时代，独立思考面临"思维外包化"的挑战——学生将问题提出、灵感生成、方案构思等核心思维环节外包给AI，导致从"主体性思考"滑向"算法协作"的依赖。</p>
+<h2>核心要点</h2>
+<ul>
+<li>AI时代独立思考面临双重侵蚀：任务启动的"AI优先"原则 + 批判性核查的缺位</li>
+<li>调研显示65.26%的学生在面临复杂任务时将AI作为启动的"第一触点"</li>
+<li>独立思考从解决问题的默认起点，蜕变为AI启发之后的备选方案</li>
+<li>AI提供的"多角度"看似开阔，实则将思维导向标准化、可预测的框架</li>
+<li>北京大学哲学系学生发现AI"在复杂推导和实例分析中经常出错"</li>
+</ul>
+<h2>个人立场</h2>
+<p>_暂无个人认知_</p>
+<h2>矛盾分歧</h2>
+<p>_暂无分歧_</p>
+<h2>参考来源</h2>
+<ul>
+<li><a href="#AI工具认知影响调研报告" class="wikilink">AI工具认知影响调研报告</a></li>
+</ul>
+<h2>认知演变</h2>
+<ul>
+<li>2026-04-23（1 sources）：初始定义，来源于AI工具对大学生独立思考能力影响的调研</li>
+</ul>
+  </div>
+</div>
+
+<div class="page" id="理性懒惰">
+  <h2>理性懒惰</h2>
+  <div class="page-meta">📅 2026-04-23 | 🏷 concept | 📚 1 sources |  confidence: low<br><span class="tag">认知</span><span class="tag">行为</span><span class="tag">AI</span></div>
+  <div class="content">
+<h2>概念定义</h2>
+<p><strong>理性懒惰（Rational Laziness）</strong></p>
+<p>在强大效率诱惑面前，个体有意或无意地关闭需要主动耗费认知资源的批判性反思机制，选择信任AI输出的认知倾向。这是一种"知"与"行"之间的断裂——学生在观念上意识到AI可能出错（超过60%认同AI可能导致"灵感错失"），但在行为上却懒于核查（近40%仅偶尔或基本不核查）。"理性懒惰"区别于一般的懒惰之处在于：它是在理性权衡效率与准确性后，有倾向性地选择了效率优先。</p>
+<h2>核心要点</h2>
+<ul>
+<li>核心特征："知行分离"——认知上意识到风险，行为上放弃核查</li>
+<li>调研显示近40%的学生对AI生成的准确性仅"偶尔"或"基本不"核查</li>
+<li>"理性懒惰"与AI的"谄媚"特征相互强化：AI迎合用户导致批判机制进一步关闭</li>
+<li>构成"思维外包"风险的放大机制——外包本身加上核查缺位</li>
+<li>应对需要制度设计：改革评价体系以降低"捷径"的诱惑</li>
+</ul>
+<h2>个人立场</h2>
+<p>_暂无个人认知_</p>
+<h2>矛盾分歧</h2>
+<p>_暂无分歧_</p>
+<h2>参考来源</h2>
+<ul>
+<li><a href="#AI工具认知影响调研报告" class="wikilink">AI工具认知影响调研报告</a></li>
+</ul>
+<h2>认知演变</h2>
+<ul>
+<li>2026-04-23（1 sources）：初始定义，来源于AI工具使用中的认知行为观察</li>
+</ul>
+  </div>
+</div>
+
+<div class="page" id="礼">
+  <h2>礼</h2>
+  <div class="page-meta">📅 2026-04-23 | 🏷 concept | 📚 1 sources |  confidence: low<br><span class="tag">中国哲学</span><span class="tag">传统文化</span><span class="tag">礼仪</span></div>
+  <div class="content">
+<h2>概念定义</h2>
+<p><strong>礼（Li / Ritual Propriety）</strong></p>
+<p>中华礼乐文明的核心概念，泛指一套涵盖伦理规范、社会秩序、行为仪式和情感表达的综合文化体系。礼的精髓不在于外在形式（仪），而在于内在的精神内涵（意），即"敬"、"和"、"诚"等道德情感。孔子强调"人而不仁，如礼何"（《论语·八佾》），"礼之用，和为贵"（《论语·学而》）。礼的本质是"通情达礼"——奠基于人的真实情感，在实践中达成情感表达与理性规范的平衡。</p>
+<h2>核心要点</h2>
+<ul>
+<li>礼包含两个层面：精神内涵（"礼义"/"礼意"）和外在形式（"礼仪"/"仪节"）</li>
+<li>先秦儒家强调"礼之所尊，尊其义也"，即内在精神重于外在形式</li>
+<li>礼的终极价值在于促进社会和谐（"和"）与人格完善</li>
+<li>当代争议核心：当外在形式与内在精神分离时，传统礼仪面临合法性危机</li>
+<li>现代转化路径：守"敬诚"之正，创"表达"之新——萃取精神内核，创新表达形式</li>
+</ul>
+<h2>个人立场</h2>
+<p>_暂无个人认知_</p>
+<h2>矛盾分歧</h2>
+<p>_暂无分歧_</p>
+<h2>参考来源</h2>
+<ul>
+<li><a href="#传统礼仪现代性转化" class="wikilink">传统礼仪现代性转化</a></li>
+</ul>
+<h2>认知演变</h2>
+<ul>
+<li>2026-04-23（1 sources）：初始定义，来源于学生论文《礼之"意"与"仪"》的分析</li>
+</ul>
+  </div>
+</div>
+
+<div class="page" id="认知范式">
+  <h2>认知范式</h2>
+  <div class="page-meta">📅 2026-04-23 | 🏷 concept | 📚 1 sources |  confidence: low<br><span class="tag">认知科学</span><span class="tag">哲学</span><span class="tag">教育</span></div>
+  <div class="content">
+<h2>概念定义</h2>
+<p><strong>认知范式（Cognitive Paradigm）</strong></p>
+<p>指个体或群体在特定时期处理信息、组织知识和进行思维活动的基本模式和框架。该概念源自托马斯·库恩的"范式"理论，在此指由技术环境塑造的认知习惯和思维方式的整体性转变。报告指出AI工具正推动大学生经历一场从"沉浸式钻研"到"效率导向的浅尝"的认知范式转移——核心特征是从对知识的深度沉浸与主动探索，转向对信息获取效率的极致追求。</p>
+<h2>核心要点</h2>
+<ul>
+<li>AI驱动的认知范式转移：从"慢思考"到"快获取"</li>
+<li>具体表现：阅读偏好从"逐字精读"转向"AI总结先行"</li>
+<li>思维习惯从"主体性思考"转向"算法协作"</li>
+<li>持续注意力的瓦解与"即时满足"的认知偏好成为新常态</li>
+<li>这种范式的形成与"效率至上"的社会大环境相互塑造</li>
+</ul>
+<h2>个人立场</h2>
+<p>_暂无个人认知_</p>
+<h2>矛盾分歧</h2>
+<p>_暂无分歧_</p>
+<h2>参考来源</h2>
+<ul>
+<li><a href="#AI工具认知影响调研报告" class="wikilink">AI工具认知影响调研报告</a></li>
+</ul>
+<h2>认知演变</h2>
+<ul>
+<li>2026-04-23（1 sources）：初始定义，来源于AI工具推动的认知模式转变研究</li>
+</ul>
+  </div>
+</div>
+
+<div class="page" id="诚">
+  <h2>诚</h2>
+  <div class="page-meta">📅 2026-04-23 | 🏷 concept | 📚 1 sources |  confidence: low<br><span class="tag">中国哲学</span><span class="tag">伦理</span><span class="tag">心性</span></div>
+  <div class="content">
+<h2>概念定义</h2>
+<p><strong>诚（Cheng / Sincerity）</strong></p>
+<p>中华礼文化的根本情感根基。"忠信，礼之本也；义理，礼之文也"（《礼记》）——内心的忠诚与信实是礼的根本，外在的礼仪是根本的体现。儒家强调"诚于中而形于外"，即内在的真诚必然通过适当的外在形式自然流露。在传统礼仪转化语境中，诚是区分"有灵魂的仪式"与"空洞的形式表演"的关键：当礼仪行为发自内心真诚时，形式服务于内容；反之，礼仪沦为虚伪的表演。</p>
+<h2>核心要点</h2>
+<ul>
+<li>诚是礼的根本（"礼之本"），义理是礼的文饰（"礼之文"）</li>
+<li>礼乐文化强调建基于真情实感——"礼者，理也"，但此"理"需合乎"情"</li>
+<li>跪拜礼的当代争议中，真诚的感恩表达与强制/表演的仪式是两种截然不同的情况</li>
+<li>自愿的跪拜行为是"诚于中而形于外"的自然流露，体现"通情达礼"的理想境界</li>
+</ul>
+<h2>个人立场</h2>
+<p>_暂无个人认知_</p>
+<h2>矛盾分歧</h2>
+<p>_暂无分歧_</p>
+<h2>参考来源</h2>
+<ul>
+<li><a href="#传统礼仪现代性转化" class="wikilink">传统礼仪现代性转化</a></li>
+</ul>
+<h2>认知演变</h2>
+<ul>
+<li>2026-04-23（1 sources）：初始定义，来源于对传统礼仪中"诚"的精神根基的提炼</li>
+</ul>
+  </div>
+</div>
+
+<div class="page" id="跪拜礼">
+  <h2>跪拜礼</h2>
+  <div class="page-meta">📅 2026-04-23 | 🏷 concept | 📚 1 sources |  confidence: low<br><span class="tag">传统礼仪</span><span class="tag">身体实践</span><span class="tag">中国文化</span></div>
+  <div class="content">
+<h2>概念定义</h2>
+<p><strong>跪拜礼（Kneeling Ritual / Ketou）</strong></p>
+<p>中国传统礼仪中最具代表性的身体实践之一，以双膝跪地和俯身叩首为基本动作。其内涵经历了从生活之"仪"到等级之"符"的历史演变：先秦时期源于席地而坐的生活习俗，是人格对等的互敬之礼；宋元以降，与专制皇权结合后被改造为单向度的等级尊卑符号，至清代"三跪九叩"达到顶峰。当代围绕跪拜礼的争议，本质上是"意"（精神内涵）与"仪"（外在形式）分离的典型案例。</p>
+<h2>核心要点</h2>
+<ul>
+<li>起源：古人"席地而坐"的生活习俗——"跪"曾是日常坐姿，"拜"是方便的敬礼动作</li>
+<li>古时"母子相拜"、"舅姑答拜"，君臣之间亦互相跪拜，体现人格对等</li>
+<li>转折点：宋元时期高足坐具普及 + 专制皇权强化，跪拜被改造为单向度的等级符号</li>
+<li>当代争议（2023年河南学生跪拜班主任等）核心：形式是否承载了"敬"的精神</li>
+<li>"折角红包"作为成功的形式创新案例提供了转化参考</li>
+</ul>
+<h2>个人立场</h2>
+<p>_暂无个人认知_</p>
+<h2>矛盾分歧</h2>
+<ul>
+<li>支持方认为跪拜是尊师重道、感恩至亲的至高表达</li>
+<li>反对方认为跪拜强化人身依附和等级尊卑观念，与现代平等价值观相悖</li>
+</ul>
+<h2>参考来源</h2>
+<ul>
+<li><a href="#传统礼仪现代性转化" class="wikilink">传统礼仪现代性转化</a></li>
+</ul>
+<h2>认知演变</h2>
+<ul>
+<li>2026-04-23（1 sources）：初始定义，来源于对跪拜礼历史流变的系统梳理</li>
+</ul>
+  </div>
+</div>
+
+<div class="footer">
+  <p>由 export.py 自动生成 | 适用浏览器打印 (Ctrl+P) → 另存为 PDF</p>
+</div>
+
+</body>
+</html>

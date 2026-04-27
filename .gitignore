@@ -1,0 +1,23 @@
+# Obsidian workspace (auto-generated, machine-specific)
+.obsidian/workspace.json
+.obsidian/workspace
+
+# Dataview plugin binary (large, not needed for git)
+.obsidian/plugins/dataview/main.js
+.obsidian/plugins/dataview/styles.css
+
+# Claude
+.claude/
+.claudian/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Windows
+Thumbs.db
+Desktop.ini
+
+# Temp files
+~$*.docx
