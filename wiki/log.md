@@ -25,3 +25,9 @@ graph-excluded: true
 2026-04-27 | update | 全面完成 wiki/ 文件名中文化：更新 CLAUDE.md Step 6/7/10/12 中英文slug规则→中文命名，修复 Step 5/7/RM4/Q3/Q4 中残留的 `<angle brackets>` 为 `[brackets]`，修复 MERGE 节路径引用；重写 lint.py check_wikilink_format 接受中文wikilink，修复 jaccard_similarity 单字假阳性，修复 `concepts/`→`概念/` 路径；lint 全9项通过 0 errors
 2026-04-27 | setup | 搭建 qmd 语义索引（collection: kb-20260423，24文件已索引）；创建 export.py 导出脚本
 2026-04-27 | report | 撰写实验报告 产出/实验报告.md（含架构对比、Prompt工程、测试案例、性能评估、反思与展望）
+2026-04-27 | add | 新增 脚本/query.py — 多轮对话持久化 Q&A 引擎（会话存储于 wiki/输出/对话/）
+2026-04-27 | add | 新增 脚本/graph_export.py — 知识图谱导出工具（4格式：GEXF/D3.js JSON/CSV/HTML可视化），输出于 产出/kb-graph.*
+2026-04-27 | update | CLAUDE.md §4 QUERY 增加 Step Q5 多轮对话支持和 §4.3 独立查询引擎；系统架构图补充 query.py/graph_export.py
+2026-04-27 | raw-modify | 合并 raw/个人写作/ 下4个文件为 [[句子收藏集]]（6主题分类，去重合并）
+2026-04-27 | ingest | 个人写作 [[句子收藏集]] 完成概念提取：新增 光、自由、爱、成长、本心 5个概念页，补充 批判性思维 个人立场
+2026-04-27 | ingest | 批量摄入 raw/笔记/读后感/ 下21篇读书笔记——新增 检索式学习、情绪接纳、共情沟通、面子心理、精力管理 5个概念页，强化 认知范式、成长、本心 3个已有概念

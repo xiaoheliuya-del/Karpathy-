@@ -45,7 +45,11 @@ vault/
 │   └── 输出/         #   自动生成报告
 ├── 产出/             # 产出层
 └── 脚本/             # 工具脚本
-    └── lint.py       #   健康检查脚本
+    ├── lint.py       #   健康检查脚本（9 项检查）
+    ├── query.py      #   多轮对话查询引擎（支持会话持久化）
+    ├── graph_export.py # 图谱导出工具（GEXF / D3.js / CSV / HTML）
+    ├── export.py     #   知识库导出为单页 HTML/PDF
+    └── rename_cn.py  #   文件名批量中文化工具
 ```
 
 ### 1.2 核心原则
@@ -216,6 +220,12 @@ YYYY-MM-DD HH:MM | raw-modify | [一句话描述]
 - 更新 `wiki/index.md` 的 Recent Synthesis 列表
 - 追加 `wiki/log.md`
 
+**Step Q5（多轮对话支持）**：若用户就同一话题连续追问
+- 检查 `wiki/输出/对话/` 下是否存在当天或最近的活跃会话
+- 若匹配，读取会话历史作为上下文补充，避免重复加载基础信息
+- 将本次 Q&A 追加到会话记录中
+- 也可使用 `python 脚本/query.py` 进行独立的持久化多轮对话
+
 ### 4.2 输出格式按问题类型
 
 | 问题类型 | 输出格式 |
@@ -225,6 +235,33 @@ YYYY-MM-DD HH:MM | raw-modify | [一句话描述]
 | 演示类 | Marp 幻灯片（frontmatter 加 `marp: true`） |
 | 趋势类 | Python matplotlib 代码块 |
 | 清单类 | 结构化 bullet list |
+
+### 4.3 独立查询引擎（进阶）
+
+`脚本/query.py` 提供了独立于本 Claude 会话的多轮对话 Q&A 引擎：
+
+```bash
+python 脚本/query.py new "你的问题"                              # 新建对话
+python 脚本/query.py continue <session_id> "追问"                # 继续对话
+python 脚本/query.py list                                       # 列出对话
+python 脚本/query.py show <session_id>                           # 查看历史
+python 脚本/query.py export <session_id>                         # 导出为 Markdown
+```
+
+**特性**：
+- 将整个 `wiki/` 作为长上下文加载（Karpathy 风格），不依赖向量检索
+- 会话持久化存储在 `wiki/输出/对话/*.json`，可随时恢复
+- 支持 `anthropic` / `openai` / `mock` 三种后端（通过 `LLM_PROVIDER` 环境变量切换）
+- 导出为 Markdown 后可直接在 Obsidian 中阅读
+
+**环境变量配置**：
+| 变量 | 说明 | 默认值 |
+|---|---|---|
+| `LLM_PROVIDER` | 后端：anthropic/openai/mock | mock |
+| `ANTHROPIC_API_KEY` | Claude API Key | — |
+| `OPENAI_API_KEY` | OpenAI 兼容 API Key | — |
+| `OPENAI_BASE_URL` | 自定义 API 地址 | — |
+| `LLM_MODEL` | 模型名 | 按 provider 有默认值 |
 
 ---
 

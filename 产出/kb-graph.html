@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Karpathy KB — 知识图谱</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, "Noto Sans SC", sans-serif;
+    background: #1a1a2e;
+    overflow: hidden;
+    color: white;
+  }
+  #sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 240px;
+    height: 100vh;
+    background: rgba(0,0,0,0.6);
+    padding: 20px;
+    overflow-y: auto;
+    z-index: 10;
+    backdrop-filter: blur(8px);
+    border-right: 1px solid rgba(255,255,255,0.1);
+  }
+  #sidebar h1 {
+    font-size: 18px;
+    margin-bottom: 5px;
+    color: #4FC3F7;
+  }
+  #sidebar .meta {
+    font-size: 12px;
+    color: #888;
+    margin-bottom: 15px;
+  }
+  #sidebar .legend {
+    margin-bottom: 15px;
+  }
+  #sidebar .legend-item {
+    display: flex;
+    align-items: center;
+    margin: 4px 0;
+    font-size: 13px;
+  }
+  #sidebar .legend-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    margin-right: 8px;
+    flex-shrink: 0;
+  }
+  #sidebar .stats {
+    font-size: 12px;
+    color: #888;
+    border-top: 1px solid rgba(255,255,255,0.1);
+    padding-top: 12px;
+  }
+  #tooltip {
+    position: absolute;
+    background: rgba(0,0,0,0.85);
+    color: white;
+    padding: 8px 14px;
+    border-radius: 6px;
+    font-size: 13px;
+    pointer-events: none;
+    z-index: 100;
+    display: none;
+    backdrop-filter: blur(4px);
+    border: 1px solid rgba(255,255,255,0.2);
+    max-width: 300px;
+  }
+  #zoom-controls {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 10;
+  }
+  #zoom-controls button {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: white;
+    width: 36px;
+    height: 36px;
+    font-size: 18px;
+    cursor: pointer;
+    border-radius: 4px;
+    margin: 2px;
+  }
+  #zoom-controls button:hover { background: rgba(255,255,255,0.2); }
+  svg { width: 100vw; height: 100vh; }
+</style>
+</head>
+<body>
+<div id="sidebar">
+  <h1>📊 Karpathy KB</h1>
+  <div class="meta">知识图谱 · 2026-04-27 23:54</div>
+  <div class="legend">
+    <div class="legend-item"><span class="legend-dot" style="background:#4A90D9"></span>来源</div>
+    <div class="legend-item"><span class="legend-dot" style="background:#E67E22"></span>概念</div>
+    <div class="legend-item"><span class="legend-dot" style="background:#27AE60"></span>实体</div>
+    <div class="legend-item"><span class="legend-dot" style="background:#9B59B6"></span>综合</div>
+    <div class="legend-item"><span class="legend-dot" style="background:#95A5A6"></span>其他</div>
+  </div>
+  <div class="stats">
+    节点: 64<br>
+    边: 87<br>
+    拖拽节点互动 · 滚轮缩放
+  </div>
+</div>
+<div id="tooltip"></div>
+<div id="zoom-controls">
+  <button onclick="zoomIn()">+</button>
+  <button onclick="zoomOut()">−</button>
+  <button onclick="resetZoom()">⟲</button>
+</div>
+<script src="https://d3js.org/d3.v7.min.js"></script>
+<script>
+const data = {"nodes": [{"id": "实体/习近平", "label": "习近平", "type": "实体", "group": 3, "color": "#27AE60"}, {"id": "实体/刘知远", "label": "刘知远", "type": "实体", "group": 3, "color": "#27AE60"}, {"id": "实体/刘禹锡", "label": "刘禹锡", "type": "实体", "group": 3, "color": "#27AE60"}, {"id": "实体/史铁生", "label": "史铁生", "type": "实体", "group": 3, "color": "#27AE60"}, {"id": "实体/唐寅", "label": "唐寅", "type": "实体", "group": 3, "color": "#27AE60"}, {"id": "实体/孔子", "label": "孔子", "type": "实体", "group": 3, "color": "#27AE60"}, {"id": "实体/张爱玲", "label": "张爱玲", "type": "实体", "group": 3, "color": "#27AE60"}, {"id": "实体/朱熹", "label": "朱熹", "type": "实体", "group": 3, "color": "#27AE60"}, {"id": "实体/米兰·昆德拉", "label": "米兰·昆德拉", "type": "实体", "group": 3, "color": "#27AE60"}, {"id": "实体/纳兰性德", "label": "纳兰性德", "type": "实体", "group": 3, "color": "#27AE60"}, {"id": "实体/苏轼", "label": "苏轼", "type": "实体", "group": 3, "color": "#27AE60"}, {"id": "实体/郑蕾", "label": "郑蕾", "type": "实体", "group": 3, "color": "#27AE60"}, {"id": "实体/陶渊明", "label": "陶渊明", "type": "实体", "group": 3, "color": "#27AE60"}, {"id": "实体/黄亚婷", "label": "黄亚婷", "type": "实体", "group": 3, "color": "#27AE60"}, {"id": "来源/AI工具认知影响调研报告", "label": "效率的代价：AI工具对大学生深度阅读与独立思考能力的侵蚀性影响调研报告", "type": "来源", "group": 1, "color": "#4A90D9"}, {"id": "来源/传统礼仪现代性转化", "label": "礼之\"意\"与\"仪\"：从跪拜礼看传统礼仪的现代性转化", "type": "来源", "group": 1, "color": "#4A90D9"}, {"id": "来源/句子收藏集", "label": "句子收藏集", "type": "来源", "group": 1, "color": "#4A90D9"}, {"id": "来源/好感话术", "label": "好感话术", "type": "来源", "group": 1, "color": "#4A90D9"}, {"id": "来源/待读", "label": "待读书单", "type": "来源", "group": 1, "color": "#4A90D9"}, {"id": "来源/思政课报告格式要求", "label": "思政课报告格式要求（学校官方标准）", "type": "来源", "group": 1, "color": "#4A90D9"}, {"id": "来源/情商", "label": "情商", "type": "来源", "group": 1, "color": "#4A90D9"}, {"id": "来源/拥抱你的敏感情绪", "label": "拥抱你的敏感情绪", "type": "来源", "group": 1, "color": "#4A90D9"}, {"id": "来源/效率脑科学", "label": "效率脑科学", "type": "来源", "group": 1, "color": "#4A90D9"}, {"id": "来源/敏感者的天赋", "label": "敏感者的天赋", "type": "来源", "group": 1, "color": "#4A90D9"}, {"id": "来源/目前问题", "label": "目前问题（学习反思）", "type": "来源", "group": 1, "color": "#4A90D9"}, {"id": "来源/第一性原理学习法", "label": "第一性原理学习法", "type": "来源", "group": 1, "color": "#4A90D9"}, {"id": "来源/精力管理", "label": "精力管理", "type": "来源", "group": 1, "color": "#4A90D9"}, {"id": "来源/考试脑科学1", "label": "考试脑科学1", "type": "来源", "group": 1, "color": "#4A90D9"}, {"id": "来源/考试脑科学3+打开学习动力的脑开关", "label": "考试脑科学3：打开学习动力的脑开关", "type": "来源", "group": 1, "color": "#4A90D9"}, {"id": "来源/自卑与超越", "label": "自卑与超越", "type": "来源", "group": 1, "color": "#4A90D9"}, {"id": "来源/蛤蟆先生", "label": "蛤蟆先生去看心理医生", "type": "来源", "group": 1, "color": "#4A90D9"}, {"id": "来源/蛤蟆先生思维导图", "label": "蛤蟆先生去看心理医生（思维导图）", "type": "来源", "group": 1, "color": "#4A90D9"}, {"id": "来源/认知天性", "label": "认知天性", "type": "来源", "group": 1, "color": "#4A90D9"}, {"id": "来源/认知觉醒", "label": "认知觉醒", "type": "来源", "group": 1, "color": "#4A90D9"}, {"id": "来源/记忆宫殿", "label": "记忆宫殿", "type": "来源", "group": 1, "color": "#4A90D9"}, {"id": "来源/遇见未知的自己", "label": "遇见未知的自己", "type": "来源", "group": 1, "color": "#4A90D9"}, {"id": "来源/闲谈", "label": "闲谈", "type": "来源", "group": 1, "color": "#4A90D9"}, {"id": "来源/面子心理学", "label": "面子心理学", "type": "来源", "group": 1, "color": "#4A90D9"}, {"id": "来源/高效倾听", "label": "高效倾听", "type": "来源", "group": 1, "color": "#4A90D9"}, {"id": "概念/AI工具", "label": "AI工具", "type": "概念", "group": 2, "color": "#E67E22"}, {"id": "概念/光", "label": "光", "type": "概念", "group": 2, "color": "#E67E22"}, {"id": "概念/共情沟通", "label": "共情沟通", "type": "概念", "group": 2, "color": "#E67E22"}, {"id": "概念/创造性转化", "label": "创造性转化", "type": "概念", "group": 2, "color": "#E67E22"}, {"id": "概念/和", "label": "和", "type": "概念", "group": 2, "color": "#E67E22"}, {"id": "概念/思维外包", "label": "思维外包", "type": "概念", "group": 2, "color": "#E67E22"}, {"id": "概念/情绪接纳", "label": "情绪接纳", "type": "概念", "group": 2, "color": "#E67E22"}, {"id": "概念/成长", "label": "成长", "type": "概念", "group": 2, "color": "#E67E22"}, {"id": "概念/批判性思维", "label": "批判性思维", "type": "概念", "group": 2, "color": "#E67E22"}, {"id": "概念/敬", "label": "敬", "type": "概念", "group": 2, "color": "#E67E22"}, {"id": "概念/文化自信", "label": "文化自信", "type": "概念", "group": 2, "color": "#E67E22"}, {"id": "概念/本心", "label": "本心", "type": "概念", "group": 2, "color": "#E67E22"}, {"id": "概念/检索式学习", "label": "检索式学习", "type": "概念", "group": 2, "color": "#E67E22"}, {"id": "概念/深度阅读", "label": "深度阅读", "type": "概念", "group": 2, "color": "#E67E22"}, {"id": "概念/清醒的沉溺", "label": "清醒的沉溺", "type": "概念", "group": 2, "color": "#E67E22"}, {"id": "概念/爱", "label": "爱", "type": "概念", "group": 2, "color": "#E67E22"}, {"id": "概念/独立思考", "label": "独立思考", "type": "概念", "group": 2, "color": "#E67E22"}, {"id": "概念/理性懒惰", "label": "理性懒惰", "type": "概念", "group": 2, "color": "#E67E22"}, {"id": "概念/礼", "label": "礼", "type": "概念", "group": 2, "color": "#E67E22"}, {"id": "概念/精力管理", "label": "精力管理", "type": "概念", "group": 2, "color": "#E67E22"}, {"id": "概念/自由", "label": "自由", "type": "概念", "group": 2, "color": "#E67E22"}, {"id": "概念/认知范式", "label": "认知范式", "type": "概念", "group": 2, "color": "#E67E22"}, {"id": "概念/诚", "label": "诚", "type": "概念", "group": 2, "color": "#E67E22"}, {"id": "概念/跪拜礼", "label": "跪拜礼", "type": "概念", "group": 2, "color": "#E67E22"}, {"id": "概念/面子心理", "label": "面子心理", "type": "概念", "group": 2, "color": "#E67E22"}], "links": [{"source": "来源/传统礼仪现代性转化", "target": "概念/诚", "value": 1}, {"source": "实体/黄亚婷", "target": "概念/AI工具", "value": 1}, {"source": "来源/AI工具认知影响调研报告", "target": "概念/深度阅读", "value": 1}, {"source": "实体/张爱玲", "target": "来源/句子收藏集", "value": 1}, {"source": "实体/苏轼", "target": "概念/自由", "value": 1}, {"source": "来源/蛤蟆先生思维导图", "target": "概念/情绪接纳", "value": 1}, {"source": "来源/AI工具认知影响调研报告", "target": "概念/独立思考", "value": 1}, {"source": "来源/句子收藏集", "target": "概念/爱", "value": 1}, {"source": "实体/郑蕾", "target": "来源/AI工具认知影响调研报告", "value": 1}, {"source": "来源/精力管理", "target": "概念/精力管理", "value": 1}, {"source": "来源/闲谈", "target": "概念/共情沟通", "value": 1}, {"source": "来源/效率脑科学", "target": "概念/认知范式", "value": 1}, {"source": "实体/郑蕾", "target": "概念/AI工具", "value": 1}, {"source": "实体/陶渊明", "target": "概念/成长", "value": 1}, {"source": "来源/句子收藏集", "target": "概念/自由", "value": 1}, {"source": "来源/目前问题", "target": "概念/检索式学习", "value": 1}, {"source": "来源/传统礼仪现代性转化", "target": "概念/创造性转化", "value": 1}, {"source": "实体/刘禹锡", "target": "概念/成长", "value": 1}, {"source": "实体/陶渊明", "target": "来源/句子收藏集", "value": 1}, {"source": "来源/传统礼仪现代性转化", "target": "概念/文化自信", "value": 1}, {"source": "来源/遇见未知的自己", "target": "概念/情绪接纳", "value": 1}, {"source": "实体/刘禹锡", "target": "来源/句子收藏集", "value": 1}, {"source": "来源/自卑与超越", "target": "概念/情绪接纳", "value": 1}, {"source": "实体/唐寅", "target": "概念/爱", "value": 1}, {"source": "来源/情商", "target": "概念/共情沟通", "value": 1}, {"source": "来源/AI工具认知影响调研报告", "target": "概念/批判性思维", "value": 1}, {"source": "来源/高效倾听", "target": "概念/共情沟通", "value": 1}, {"source": "实体/黄亚婷", "target": "来源/AI工具认知影响调研报告", "value": 1}, {"source": "来源/AI工具认知影响调研报告", "target": "概念/清醒的沉溺", "value": 1}, {"source": "来源/蛤蟆先生思维导图", "target": "概念/成长", "value": 1}, {"source": "实体/刘知远", "target": "来源/AI工具认知影响调研报告", "value": 1}, {"source": "来源/传统礼仪现代性转化", "target": "概念/和", "value": 1}, {"source": "来源/记忆宫殿", "target": "概念/检索式学习", "value": 1}, {"source": "实体/苏轼", "target": "来源/句子收藏集", "value": 1}, {"source": "来源/AI工具认知影响调研报告", "target": "概念/思维外包", "value": 1}, {"source": "实体/习近平", "target": "概念/创造性转化", "value": 1}, {"source": "来源/拥抱你的敏感情绪", "target": "概念/情绪接纳", "value": 1}, {"source": "来源/蛤蟆先生", "target": "概念/成长", "value": 1}, {"source": "来源/句子收藏集", "target": "概念/成长", "value": 1}, {"source": "来源/第一性原理学习法", "target": "概念/检索式学习", "value": 1}, {"source": "实体/刘知远", "target": "概念/AI工具", "value": 1}, {"source": "实体/米兰·昆德拉", "target": "概念/本心", "value": 1}, {"source": "来源/句子收藏集", "target": "概念/光", "value": 1}, {"source": "来源/认知觉醒", "target": "概念/成长", "value": 1}, {"source": "来源/AI工具认知影响调研报告", "target": "概念/理性懒惰", "value": 1}, {"source": "来源/传统礼仪现代性转化", "target": "概念/礼", "value": 1}, {"source": "来源/效率脑科学", "target": "概念/精力管理", "value": 1}, {"source": "来源/蛤蟆先生", "target": "概念/情绪接纳", "value": 1}, {"source": "来源/考试脑科学3+打开学习动力的脑开关", "target": "概念/检索式学习", "value": 1}, {"source": "实体/郑蕾", "target": "概念/批判性思维", "value": 1}, {"source": "来源/认知觉醒", "target": "概念/认知范式", "value": 1}, {"source": "来源/自卑与超越", "target": "概念/成长", "value": 1}, {"source": "实体/孔子", "target": "概念/和", "value": 1}, {"source": "来源/好感话术", "target": "概念/共情沟通", "value": 1}, {"source": "来源/敏感者的天赋", "target": "概念/本心", "value": 1}, {"source": "实体/史铁生", "target": "概念/光", "value": 1}, {"source": "来源/敏感者的天赋", "target": "概念/面子心理", "value": 1}, {"source": "实体/张爱玲", "target": "概念/爱", "value": 1}, {"source": "实体/孔子", "target": "概念/礼", "value": 1}, {"source": "实体/史铁生", "target": "来源/句子收藏集", "value": 1}, {"source": "实体/米兰·昆德拉", "target": "来源/句子收藏集", "value": 1}, {"source": "实体/习近平", "target": "概念/文化自信", "value": 1}, {"source": "实体/刘知远", "target": "概念/批判性思维", "value": 1}, {"source": "实体/纳兰性德", "target": "概念/爱", "value": 1}, {"source": "实体/朱熹", "target": "概念/礼", "value": 1}, {"source": "实体/习近平", "target": "来源/传统礼仪现代性转化", "value": 1}, {"source": "来源/认知天性", "target": "概念/检索式学习", "value": 1}, {"source": "来源/遇见未知的自己", "target": "概念/本心", "value": 1}, {"source": "实体/孔子", "target": "来源/传统礼仪现代性转化", "value": 1}, {"source": "实体/陶渊明", "target": "概念/自由", "value": 1}, {"source": "来源/传统礼仪现代性转化", "target": "概念/跪拜礼", "value": 1}, {"source": "来源/敏感者的天赋", "target": "概念/情绪接纳", "value": 1}, {"source": "来源/考试脑科学1", "target": "概念/检索式学习", "value": 1}, {"source": "实体/唐寅", "target": "来源/句子收藏集", "value": 1}, {"source": "实体/朱熹", "target": "来源/传统礼仪现代性转化", "value": 1}, {"source": "来源/传统礼仪现代性转化", "target": "概念/敬", "value": 1}, {"source": "来源/考试脑科学3+打开学习动力的脑开关", "target": "概念/成长", "value": 1}, {"source": "来源/AI工具认知影响调研报告", "target": "概念/认知范式", "value": 1}, {"source": "来源/句子收藏集", "target": "概念/本心", "value": 1}, {"source": "实体/纳兰性德", "target": "来源/句子收藏集", "value": 1}, {"source": "实体/黄亚婷", "target": "概念/独立思考", "value": 1}, {"source": "实体/孔子", "target": "概念/敬", "value": 1}, {"source": "来源/AI工具认知影响调研报告", "target": "概念/AI工具", "value": 1}, {"source": "实体/郑蕾", "target": "概念/深度阅读", "value": 1}, {"source": "来源/面子心理学", "target": "概念/面子心理", "value": 1}, {"source": "实体/朱熹", "target": "概念/跪拜礼", "value": 1}, {"source": "实体/张爱玲", "target": "概念/成长", "value": 1}]};
+
+const width = window.innerWidth;
+const height = window.innerHeight;
+
+const svg = d3.select("body").append("svg")
+    .attr("width", width)
+    .attr("height", height);
+
+const g = svg.append("g");
+
+// Zoom
+const zoom = d3.zoom()
+    .scaleExtent([0.1, 4])
+    .on("zoom", (event) => g.attr("transform", event.transform));
+svg.call(zoom);
+
+window.zoomIn = () => svg.transition().call(zoom.scaleBy, 1.3);
+window.zoomOut = () => svg.transition().call(zoom.scaleBy, 0.7);
+window.resetZoom = () => svg.transition().call(zoom.transform, d3.zoomIdentity);
+
+const tooltip = d3.select("#tooltip");
+
+// Simulation
+const simulation = d3.forceSimulation(data.nodes)
+    .force("link", d3.forceLink(data.links).id(d => d.id).distance(100))
+    .force("charge", d3.forceManyBody().strength(-200))
+    .force("center", d3.forceCenter(width / 2, height / 2))
+    .force("collision", d3.forceCollide(30));
+
+// Links
+const link = g.append("g")
+  .selectAll("line")
+  .data(data.links)
+  .join("line")
+  .attr("stroke", "rgba(255,255,255,0.15)")
+  .attr("stroke-width", 1);
+
+// Nodes
+const node = g.append("g")
+  .selectAll("circle")
+  .data(data.nodes)
+  .join("circle")
+  .attr("r", d => d.type === "概念" ? 10 : d.type === "实体" ? 8 : 6)
+  .attr("fill", d => d.color)
+  .attr("stroke", "rgba(255,255,255,0.3)")
+  .attr("stroke-width", 1.5)
+  .call(d3.drag()
+    .on("start", (event, d) => {
+      if (!event.active) simulation.alphaTarget(0.3).restart();
+      d.fx = d.x;
+      d.fy = d.y;
+    })
+    .on("drag", (event, d) => {
+      d.fx = event.x;
+      d.fy = event.y;
+    })
+    .on("end", (event, d) => {
+      if (!event.active) simulation.alphaTarget(0);
+      d.fx = null;
+      d.fy = null;
+    })
+  )
+  .on("mouseover", (event, d) => {
+    tooltip
+      .style("display", "block")
+      .html(`<strong>${d.label}</strong><br>类型: ${d.type}<br>ID: ${d.id}`);
+  })
+  .on("mousemove", (event) => {
+    tooltip
+      .style("left", (event.pageX + 15) + "px")
+      .style("top", (event.pageY - 10) + "px");
+  })
+  .on("mouseout", () => tooltip.style("display", "none"));
+
+// Labels
+const label = g.append("g")
+  .selectAll("text")
+  .data(data.nodes)
+  .join("text")
+  .text(d => d.label)
+  .attr("font-size", d => d.type === "概念" ? 12 : 10)
+  .attr("dx", d => (d.type === "概念" ? 14 : 10))
+  .attr("dy", 4)
+  .attr("fill", "rgba(255,255,255,0.7)")
+  .attr("font-family", "sans-serif");
+
+// Tick
+simulation.on("tick", () => {
+  link
+    .attr("x1", d => d.source.x)
+    .attr("y1", d => d.source.y)
+    .attr("x2", d => d.target.x)
+    .attr("y2", d => d.target.y);
+  node
+    .attr("cx", d => d.x)
+    .attr("cy", d => d.y);
+  label
+    .attr("x", d => d.x)
+    .attr("y", d => d.y);
+});
+</script>
+</body>
+</html>
