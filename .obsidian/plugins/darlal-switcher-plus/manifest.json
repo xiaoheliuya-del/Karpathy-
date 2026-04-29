@@ -1,0 +1,10 @@
+{
+	"id": "darlal-switcher-plus",
+	"name": "Quick Switcher++",
+	"version": "4.3.0",
+	"minAppVersion": "1.5.0",
+	"description": "Enhanced Quick Switcher with tabs, symbols, search, and more.",
+	"author": "darlal",
+	"authorUrl": "https://github.com/darlal/obsidian-switcher-plus",
+	"isDesktopOnly": false
+}

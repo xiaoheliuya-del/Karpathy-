@@ -2,12 +2,12 @@
 type: concept
 title: AI工具
 date: 2026-04-23
-updated: 2026-04-23
+updated: 2026-04-29
 tags: [人工智能, 教育技术, 工具]
-source_count: 1
-confidence: low
+source_count: 3
+confidence: medium
 domain_volatility: high
-last_reviewed: 2026-04-23
+last_reviewed: 2026-04-29
 aliases: [AI工具, AI Tools, 人工智能工具, 生成式AI, AIGC工具, Generative AI]
 ---
 
@@ -37,7 +37,10 @@ _暂无分歧_
 ## 参考来源
 
 - [[AI工具认知影响调研报告]]
+- [[书页翻动的声音AI听不见]]
+- [[数字时代为何仍需深度阅读]]
 
 ## 认知演变
 
 - 2026-04-23（1 sources）：初始定义，来源于AI工具对大学生认知影响调研报告
+- 2026-04-29（3 sources）：强化——中青报与光明日报从阅读视角补充AI的双刃剑效应：AI既能辅助阅读（摘要、知识图谱），也会导致认知惰化和算法茧房

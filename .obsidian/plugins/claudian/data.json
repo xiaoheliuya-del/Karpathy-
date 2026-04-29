@@ -3,10 +3,14 @@
   "tabManagerState": {
     "openTabs": [
       {
-        "tabId": "tab-1777293318331-8v9t0sr",
+        "tabId": "tab-1777349276836-ku410kg",
         "conversationId": "conv-1776868222257-t6ipc4prj"
+      },
+      {
+        "tabId": "tab-1777449801770-ukii353",
+        "conversationId": "conv-1777449838960-wc7tz1d8n"
       }
     ],
-    "activeTabId": "tab-1777293318331-8v9t0sr"
+    "activeTabId": "tab-1777349276836-ku410kg"
   }
 }

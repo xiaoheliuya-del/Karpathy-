@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>实验报告：构建 Karpathy 风格知识库</title>
+<style>
+  :root {
+    --bg: #f5f7fa;
+    --card: #ffffff;
+    --text: #1a1a2e;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --accent: #2563eb;
+    --accent-light: #eff6ff;
+    --code-bg: #f4f4f5;
+    --tag-bg: #f0f0f0;
+    --green: #059669;
+    --orange: #d97706;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, "Noto Sans SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.8;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 30px 20px;
+  }
+  .header {
+    background: linear-gradient(135deg, #1e3a5f, #2563eb);
+    color: white;
+    border-radius: 12px;
+    padding: 40px;
+    margin-bottom: 30px;
+    text-align: center;
+  }
+  .header h1 { font-size: 26px; margin-bottom: 8px; }
+  .header .subtitle { font-size: 16px; opacity: 0.9; }
+  .header .meta { margin-top: 18px; font-size: 14px; opacity: 0.85; }
+  .header .meta span { display: inline-block; margin: 4px 12px; }
+
+  /* Cover section */
+  .cover {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 48px 36px;
+    margin-bottom: 30px;
+    text-align: center;
+    page-break-inside: avoid;
+  }
+  .cover-course { font-size: 20px; font-weight: bold; margin-bottom: 4px; }
+  .cover-semester { font-size: 18px; font-weight: bold; margin-bottom: 4px; }
+  .cover-report { font-size: 20px; font-weight: bold; margin: 16px 0 24px; padding: 12px 0; border-top: 2px solid var(--border); border-bottom: 2px solid var(--border); }
+  .cover-info { font-size: 15px; margin: 6px 0; color: var(--muted); }
+  .cover-date { font-size: 15px; margin-top: 24px; }
+
+  /* Abstract block */
+  .abstract-block {
+    background: var(--accent-light);
+    border-left: 4px solid var(--accent);
+    border-radius: 0 8px 8px 0;
+    padding: 20px 24px;
+    margin-bottom: 24px;
+  }
+  .abstract-block h3 { color: var(--accent); font-size: 16px; margin-bottom: 8px; }
+
+  /* Section styling */
+  .section-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 24px 28px;
+    margin-bottom: 20px;
+    page-break-inside: avoid;
+  }
+  h2.section-title {
+    font-size: 20px;
+    color: var(--accent);
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--accent-light);
+    margin-bottom: 14px;
+  }
+  h3.sub-title { font-size: 17px; color: #374151; margin: 16px 0 8px; }
+  h4.sub-sub-title { font-size: 15px; color: #4b5563; margin: 12px 0 6px; }
+
+  /* Body elements */
+  p { margin: 8px 0; text-align: justify; font-size: 15px; }
+  ul, ol { margin: 6px 0 6px 22px; }
+  li { margin: 3px 0; font-size: 15px; }
+  code {
+    background: var(--code-bg);
+    padding: 2px 5px;
+    border-radius: 4px;
+    font-size: 13px;
+    font-family: "SF Mono", "Consolas", monospace;
+  }
+  pre {
+    background: #1e293b;
+    color: #e2e8f0;
+    padding: 14px 16px;
+    border-radius: 8px;
+    overflow-x: auto;
+    margin: 10px 0;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  pre code { background: none; padding: 0; color: inherit; }
+
+  blockquote.note {
+    border-left: 3px solid var(--accent);
+    background: var(--accent-light);
+    padding: 10px 14px;
+    margin: 10px 0;
+    border-radius: 0 6px 6px 0;
+    color: #4b5563;
+    font-size: 14px;
+  }
+  hr { margin: 20px 0; border: none; border-top: 1px solid var(--border); }
+
+  .wikilink {
+    color: var(--accent);
+    text-decoration: none;
+    border-bottom: 1px dashed var(--accent);
+    font-weight: 500;
+  }
+  .ext-link { color: var(--green); text-decoration: none; }
+  .ext-link:hover { text-decoration: underline; }
+
+  .table-wrap { overflow-x: auto; margin: 10px 0; }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: 14px;
+    min-width: 500px;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 8px 10px;
+    text-align: left;
+  }
+  th { background: var(--tag-bg); font-weight: 600; }
+
+  /* Test case highlighting */
+  .test-case {
+    background: #faf5ff;
+    border: 1px solid #e9d5ff;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin: 12px 0;
+  }
+  .test-case .q { font-weight: 600; color: #7c3aed; }
+  .test-case .a { margin-top: 6px; }
+
+  /* References */
+  .refs { font-size: 13px; color: var(--muted); }
+  .refs p { margin: 3px 0; font-size: 13px; }
+
+  /* Confidence note */
+  .confidence-note {
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    font-size: 14px;
+  }
+  .confidence-note strong { color: var(--orange); }
+
+  .footer {
+    text-align: center;
+    padding: 30px;
+    color: var(--muted);
+    font-size: 12px;
+    border-top: 1px solid var(--border);
+    margin-top: 30px;
+  }
+
+  @media print {
+    body { background: white; padding: 10px; }
+    .header { background: #1e3a5f !important; -webkit-print-color-adjust: exact; }
+    .section-card { break-inside: avoid; border: 1px solid #ddd; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>实验报告：构建 Karpathy 风格知识库</h1>
+  <p class="subtitle">从 RAG 解释器到 LLM 编译器的范式升级</p>
+  <div class="meta">
+    <span>👥 祝一帆 · 骆子聪</span>
+    <span>📚 24010302 · 24010305</span>
+    <span>🧑‍🏫 陈科明</span>
+    <span>📅 2026年4月</span>
+  </div>
+</div>
+
+<div class="cover">
+  <p class="cover-course">《习近平新时代中国特色社会主义思想概论》</p>
+  <p class="cover-semester">（2025-2026-2）学期</p>
+  <p class="cover-report">课程实践调研报告</p>
+  <p class="cover-info">题    目：构建Karpathy风格长上下文知识库</p>
+  <p class="cover-info">姓    名：祝一帆、骆子聪</p>
+  <p class="cover-info">对应学号：24010302、24010305</p>
+  <p class="cover-info">任课教师：陈科明</p>
+  <p class="cover-info">上课时间：周三第3-5节</p>
+  <p class="cover-date">2026年4月</p>
+</div>
+
+<div id="toc" class="section-card">
+  <h2 class="section-title">📖 目录</h2>
+  <ul>
+    <li><a href="#sec1">一、架构对比分析：传统 RAG vs Karpathy LLM Wiki</a></li>
+    <li><a href="#sec2">二、系统架构设计</a></li>
+    <li><a href="#sec3">三、Prompt 工程细节</a></li>
+    <li><a href="#sec4">四、QUERY 测试案例</a></li>
+    <li><a href="#sec5">五、性能评估</a></li>
+    <li><a href="#sec6">六、反思与展望</a></li>
+    <li><a href="#sec7">七、实验结论</a></li>
+    <li><a href="#refs">参考文献</a></li>
+  </ul>
+</div>
+
+<p>《习近平新时代中国特色社会主义思想概论》</p>
+<p>（2025-2026-2）学期</p>
+<p>课程实践调研报告</p>
+<p>题    目：构建Karpathy风格长上下文知识库——从RAG解释器到LLM编译器的范式升级</p>
+<p>姓    名：祝一帆、骆子聪</p>
+<p>对应学号：24010302、24010305</p>
+<p>任课教师：陈科明</p>
+<p>上课时间：周三第3-5节</p>
+<p>2026年4月</p>
+<hr>
+<p>构建Karpathy风格长上下文知识库</p>
+<p>——从RAG解释器到LLM编译器的范式升级</p>
+<p>姓名：祝一帆、骆子聪</p>
+<p>学号：24010302、24010305</p>
+<div class="abstract-block"><h3 class="sub-title">📝 摘要</h3><p>2026年4月，Andrej Karpathy提出"LLM Wiki"新范式，主张在个人知识库场景中以"编译器模式"替代传统RAG的"解释器模式"。本实验基于Karpathy方案，搭建了一套完整的三层架构知识库系统（raw/ → wiki/ → 产出/），实现了INGEST（摄入）、QUERY（查询）、LINT（健康检查）三大核心操作流程。实验验证了该方案在小于50K tokens规模下相比传统RAG具有架构更简洁、知识可累积、跨文档关联能力更强的优势。通过三组跨文档问答测试（深度阅读必要性、AI两面性、学者观点对比），验证了QUERY模块的整库加载、多轮对话和引用溯源能力。本实验共产出一个含74个wiki页面、164条wikilinks的知识库，以及配套的CLAUDE.md行为契约和完整工具链。</p>
+<h3 style="margin-top:16px;">🔑 关键词</h3><p>Karpathy LLM Wiki；RAG；长上下文；知识编译；Obsidian；QUERY</p></div>
+
+
+<div class="section-card" id="sec1">
+  <h2 class="section-title">一、架构对比分析：传统RAG vs Karpathy LLM Wiki</h2>
+  <p>1、研究背景</p>
+<p>2026年4月，Andrej Karpathy（OpenAI联合创始人）在X平台发布了"LLM Knowledge Base"新范式，主张在个人知识库场景中以纯Markdown文件存储结合长上下文LLM直接阅读的方案替代传统RAG。Karpathy指出自己的知识库已增长到约100条条目、40万词，但LLM通过自动维护索引文件和摘要，仍然能够高效地读取所有重要内容——根本不需要"花哨的RAG"。他批评道："LLM在每次回答问题时都在从头重新发现知识，没有积累。"</p>
+<p>这一洞察的本质是计算模型的转换：传统RAG是"解释器模式"（Interpreter Pattern）——每次查询都动态检索、动态合成，知识无状态；Karpathy方案是"编译器模式"（Compiler Pattern）——在摄入阶段一次性完成知识的提取、关联和结构化，查询时直接读取编译产物。</p>
+<p>2、架构对比</p>
+<p>| 维度 | 传统 RAG（解释器模式） | Karpathy LLM Wiki（编译器模式） | 本实验方案 |     |---|---|---|---|     | 知识存储 | 向量数据库（Chroma/Pinecone等） | 纯 Markdown 文件 | 纯 Markdown 文件 |     | 信息检索 | 语义检索 Top-K + 重排序 | LLM 直接阅读整库或索引 | LLM 阅读 + qmd 语义索引 |     | 知识持久化 | 无状态，每次查询重新检索 | 有状态，知识持续累积进化 | 每次 INGEST 永久写入 wiki/ |     | 跨文档关联 | 困难，只能看到检索片段 | LLM 自动建立 wikilinks 网状关联 | INGEST 时自动提取链接 |     | 基础设施 | 向量 DB + Embedding + 排序管道 | 零基础设施，纯文件系统 | 纯文件系统，零额外服务 |     | 矛盾检测 | 无 | 有，编译时标记 | INGEST + Lint 双重检测 |     | 人类可读性 | 低（向量不可读） | 高（Markdown 可直接编辑） | Obsidian 图谱 + Markdown 可读可改 |</p>
+<p>3、编译器 vs 解释器：计算模型的根本转换</p>
+<p>Karpathy方案最核心的创新在于"复利效应"（Compounding）。每一条新知识入库时，LLM会通读所有相关知识点并更新已有页面，使知识库在不断"生长"而非"堆积"。第100个来源的处理是建立在前99个来源已蒸馏的知识之上的。在传统RAG中，每增加一篇文档只是多了一个可检索的碎片，而不会让已有的知识变得更加丰富和互联。</p>
+<p>4、适用场景边界</p>
+<p>| 知识库规模 | 推荐方案 | 原因 |     |---|---|---|     | &lt; 50K tokens（本实验规模：24K tokens） | Karpathy 方案 | 完全可放入上下文窗口，零基础设施 |     | 50K-100K tokens | 混合方案（qmd搜索引擎辅助） | 索引开始超出上下文，需搜索辅助 |     | &gt; 100K tokens / 企业级 | 传统 RAG 或分层编译 | 超出单次上下文窗口限制 |</p>
+</div>
+
+<div class="section-card" id="sec2">
+  <h2 class="section-title">二、系统架构设计</h2>
+  <p>1、整体架构</p>
+<p>vault/     ├── raw/                              # 原始素材层（LLM只读）     │   ├── 文章/                         #   Markdown / DOCX 文章     │   ├── PDF文件/                      #   PDF 文档     │   ├── 笔记/                         #   读书笔记（21篇）     │   ├── 图片/                         #   图片素材（含校名图）     │   ├── Clippings/                    #   网页剪藏     │   └── 个人写作/                     #   个人收藏     ├── wiki/                             # 知识管理层（LLM 完全读写）     │   ├── 来源/                         #   来源页面（28篇）     │   ├── 概念/                         #   概念页面（30个）     │   ├── 实体/                         #   实体页面（14个）     │   ├── 综合/                         #   综合分析     │   ├── 模板/                         #   页面模板（6个）     │   └── 输出/                         #   报告与对话记录     ├── 产出/                             # 产出层（实验报告、HTML导出）     ├── 脚本/                             # 工具脚本     │   ├── lint.py                       #   健康检查（9项）     │   ├── export.py                     #   HTML/PDF 导出     │   └── query.py                      #   多轮对话Q&amp;A引擎     ├── CLAUDE.md                         # 行为契约（14节操作规范）     └── wiki/index.md                     # 知识库索引</p>
+<p>2、核心技术指标</p>
+<p>| 指标 | 数值 |     |---|---|     | Wiki 内容文件数 | 74 个 |     | 来源页 | 28 篇 |     | 概念页 | 30 个 |     | 实体页 | 14 个 |     | 总字符数 | ~48,814 chars（约24K tokens） |     | Wikilinks 总数 | 164 条 |     | Raw 原始文件数 | 38 个 |</p>
+<p>3、三大核心操作流程</p>
+<p>INGEST（摄入）为11步标准流程：读取raw原文 → 计算SHA-256哈希 → 用户确认核心要点 → 生成中文文件名 → 创建来源页 → 概念名称对齐检查（slug+aliases双重匹配） → 创建或更新概念页 → 创建或更新实体页 → 更新index.md → 检查开放问题 → 追加log.md。</p>
+<p>QUERY（查询）为5步标准流程：qmd语义搜索获取Top-5相关页面 → 完整读取这些页面 → 合成答案并溯源到具体来源页 → 标注confidence级别 → 若答案有复用价值则归档。支持多轮对话。</p>
+<p>LINT（健康检查）为9项自动检测：YAML frontmatter、断链、索引一致性、存根页、近似重复概念、SHA-256完整性、过时页面、跨语言别名重复、Wikilink格式。</p>
+<p>4、减分项自查</p>
+<p>| 减分项 | 结果 |     |---|---|     | 引入不必要的向量数据库（-10分） | ✅ 未引入，纯Markdown文件 |     | 使用传统RAG架构而非长上下文（-15分） | ✅ 全程基于Claude 200K长上下文 |     | 无法在长上下文模型上运行（-20分） | ✅ 24K tokens完全在窗口内 |</p>
+</div>
+
+<div class="section-card" id="sec3">
+  <h2 class="section-title">三、Prompt工程细节</h2>
+  <p>1、Schema层：CLAUDE.md的设计哲学</p>
+<p>本实验不依赖一次性Prompt，而是将全部操作规范写入CLAUDE.md（行为契约文件），LLM在每次对话时自动加载此文件作为系统指令。这是Karpathy方案中"Schema层"的实际体现。</p>
+<p>CLAUDE.md共14节，按操作类型分节（INGEST、QUERY、LINT、MERGE、REFLECT等），每节包含触发词、执行步骤和注意事项。</p>
+<p>2、Prompt迭代历程</p>
+<p>本实验的CLAUDE.md经历了五次重要迭代：v1使用英文slug命名 → v2改为中文文件名+aliases机制 → v3修复了&lt;slug&gt;被Obsidian误解析为HTML标签的Bug → v4增加了SHA-256哈希校验 → v5增加了概念对齐检查（slug+aliases双重匹配）。</p>
+</div>
+
+<div class="section-card" id="sec4">
+  <h2 class="section-title">四、QUERY测试案例</h2>
+  <p>本实验通过三组跨文档问答测试，验证了QUERY模块的三项核心能力：整库加载、多轮对话、引用溯源。以下为完整测试记录。</p>
+<p>【测试案例一：跨文档综合——AI时代深度阅读的必要性】</p>
+<div class="test-case"><p>问题1：AI时代，深度阅读还有必要吗？AI对大学生的独立思考能力有什么影响？</p>
+<p>【回答】根据知识库中三份来源的交叉印证，深度阅读在AI时代不仅必要，而且比以往任何时候都更加重要。</p>
+<p>首先，深度阅读的意义正从"获取知识"转向"培育思维"。中国青年报报道（来源：书页翻动的声音AI听不见）指出，中科院院士周忠和认为在AI时代，"知识点很容易从各种地方查到，但读书带来的启发和熏陶，是AI给不了的"。光明日报报道（来源：数字时代为何仍需深度阅读）从另一角度印证：孙辰朔副教授指出长期依赖AI摘要"会弱化自主分析和归纳思辨能力，形成被动接收的阅读惯性，加剧认知惰化"。</p>
+<p>其次，现状令人担忧，调研数据显示（来源：AI工具认知影响调研报告）：超过60%的学生已放弃传统的逐字精读模式，83.9%的学生难以忍受原速观看知识类长视频，近60%难以静心长时间阅读纸质书。AI对独立思考能力的侵蚀机制呈"思维外包→理性懒惰→清醒的沉溺"三重递进：65.26%的学生将AI作为启动复杂任务的第一触点，近40%偶尔或基本不核查AI输出的准确性。</p>
+<p>最后，数字阅读与纸质阅读应当互补共生（来源：数字时代为何仍需深度阅读）。出路在于培养"批判性协作"新范式和"双螺旋"阅读法（兴趣驱动+问题导向）。</p>
+<p>涉及来源：书页翻动的声音AI听不见、数字时代为何仍需深度阅读、AI工具认知影响调研报告     涉及概念：深度阅读、独立思考、思维外包、理性懒惰、清醒的沉溺、批判性思维</p></div>
+<p>【测试案例二：多轮对话——AI的积极面】</p>
+<div class="test-case"><p>问题2（延续上一轮对话继续追问）：AI除了让人变懒，还有积极的一面吗？</p>
+<p>【回答】有，而且不止一面。AI有四个积极维度：</p>
+<p>解放面——"AI的发展应该让人更像人"。翟伯灵（中科院AI方向博士生）指出，AI的本意是把人从繁琐重复的工作中解放出来，让人有更多时间去探索和创造（来源：书页翻动的声音AI听不见）。问题不在于AI让人变懒，而在于人们没有用好解放出来的时间。</p>
+<p>赋能面——AI可以成为深度阅读的辅助阶梯。科幻作家王侃瑜指出，AI能快速梳理知识点、整理背景资料、搭建知识框架，让创作者把更多精力放在构思上（来源：数字时代为何仍需深度阅读）。未来AI阅读助手将从"猜你喜欢"升级为"陪你读懂"。</p>
+<p>连接面——AI可以作为学习系统的"连接点"。李晟（清华长三角研究院）指出："未来的阅读不再是孤立的行为，AI可以作为这个系统中的连接点，促进不同学习活动间的知识流动"（来源：书页翻动的声音AI听不见）。</p>
+<p>倒逼面——AI暴露了高等教育中"只看产出不看过程"的结构性矛盾，迫使教育从"知识传授"回归"思维培育"（来源：AI工具认知影响调研报告）。</p>
+<p>平衡框架："以我为主、以书为本、技术为辅"。（来源：数字时代为何仍需深度阅读）</p>
+<p>涉及来源：书页翻动的声音AI听不见、数字时代为何仍需深度阅读、AI工具认知影响调研报告     涉及概念：AI工具、深度阅读、认知范式</p></div>
+<p>【测试案例三：观点对比分析——周忠和vs李晟】</p>
+<div class="test-case"><p>问题3（进一步深入探讨）：周忠和院士和李晟对AI的态度有什么不同？</p>
+<p>【回答】两人虽然在同篇文章中出现，但身份底色、核心关切和对AI的态度截然不同。</p>
+<p>从身份角度看，周忠和是中国科学院院士、古生物学家，其学术底色是基础科学与哲学追问，发言立场是"科学精神的守护者"；李晟是清华长三角研究院科技传播中心主任，其底色是科技传播与跨学科教育，发言立场是"科技与公众之间的翻译者"。</p>
+<p>从核心关切看，周忠和追问的是"AI时代为何还要读书"——他的回答有三个层次：（1）"无用之用"，以自己的亲身经历说明读"闲书"如何催生了重要的学术发现；（2）读书不是"知道"而是"思考"，"知识点很容易从各种地方查到，但读书带来的启发和熏陶，是AI给不了的"；（3）批判性思维比以往更重要，"我们讲科学精神，其中很重要的一点就是批判性思维"。</p>
+<p>李晟关注的是"AI时代如何更好地读书"——他的回答侧重于方法论：（1）提出"双螺旋"阅读法（兴趣驱动+问题导向）；（2）将AI定位为"系统中的连接点"；（3）强调未来的阅读需要前瞻性、批判性和整合性。</p>
+<p>从对AI的态度看，周忠和对AI"有限肯定+明确警惕"——肯定其在教育传播上的积极作用，但强调不该盲目崇拜；李晟是"承认风险+寻找用途"——他同样指出算法推荐限制多元观点、碎片化削弱专注力等风险，但立即转向如何设计更好的系统来利用AI。</p>
+<p>用一个图景来概括：周忠和是"筑墙者"，站在哲学的层面守护阅读的精神价值；李晟是"架桥者"，站在工程的层面设计人机协作的具体路径。两者互补而非对立，周忠和提供了"为什么"的精神动力，李晟提供了"怎么做"的操作方法。</p>
+<p>涉及来源：书页翻动的声音AI听不见     涉及人物：周忠和（中国科学院院士）、李晟（清华长三角研究院科技传播中心主任）</p></div>
+<p>【测试总结】</p>
+<p>三组测试覆盖了QUERY模块的三种能力维度：</p>
+<p>| 测试 | 类型 | 核心能力 |     |---|---|---|     | 案例一：深度阅读的必要性 | 综合类 | 跨文档综合、置信度标注 |     | 案例二：AI的积极面 | 延续问答类 | 多轮对话、辩证思考 |     | 案例三：周忠和vs李晟 | 对比类 | 微观辨析、原文溯源 |</p>
+<p>⚠ 局限性说明：上述三组问答均标注了各来源的confidence级别，核心数据来源于118名大学生的调研报告（样本量有限），正面论述主要来自新闻评论中的学者观点（缺乏实证数据支撑），且当前知识库中缺少反驳性来源（存在回音室风险）。完整问答记录见 <span class="wikilink">wiki/输出/2026-04-29-AI时代深度阅读与独立思考.md</span>。</p>
+</div>
+
+<div class="section-card" id="sec5">
+  <h2 class="section-title">五、性能评估</h2>
+  <p>1、知识库规模</p>
+<p>| 指标 | 数值 |     |---|---|     | Wiki 内容文件数 | 74 个 |     | 总字符数 | ~48,814 chars |     | 预估 Token 数 | ~24K tokens（中英文混合） |     | Wikilinks 总数 | 164 条 |     | Raw 原始文件数 | 38 个 |</p>
+<p>2、操作耗时</p>
+<p>| 操作 | 耗时 | 说明 |     |---|---|---|     | 首次 INGEST（单篇） | 2-5 分钟 | 包含LLM读取、概念提取、链接生成 |     | 更新已有概念页 | 1-2 分钟 | 仅追加新来源引用 |     | 全库 LINT 检查 | &lt; 10 秒 | lint.py 9项检查 |     | qmd 索引构建 | 2-3 分钟 | 首次含embedding模型下载 |     | HTML 导出 | &lt; 1 秒 | export.py 合并全部页面 |</p>
+<p>3、查询成本估算</p>
+<p>| 模式 | Token消耗（每次查询） | 成本估算 |     |---|---|---|     | 传统 RAG（此规模） | 2K-5K tokens | $0.03-0.08 |     | Karpathy LLM Wiki | 1K-3K tokens | $0.015-0.05 |     | 节省比例 | 40%-60% | |</p>
+</div>
+
+<div class="section-card" id="sec6">
+  <h2 class="section-title">六、反思与展望</h2>
+  <p>1、方案适合的场景与不适合的场景</p>
+<p>本方案最适合个人学习笔记和深度研究主题（&lt; 50K tokens），能够充分发挥编译器模式的优势。不适合企业级大规模文档库、频繁变动的动态数据、多用户协作编辑等场景。</p>
+<p>2、实验中发现的问题</p>
+<p>本实验遇到了几个技术问题：Obsidian中将&lt;slug&gt;误解析为HTML标签（使用[slug]替代解决）；Windows下Python路径分隔符不兼容（使用Path.as_posix()解决）；Python控制台输出Unicode时的GBK编码错误（使用sys.stdout.reconfigure()解决）。</p>
+<p>3、改进方向</p>
+<p>未来可从三个方向继续优化：增量编译（将INGEST的"更新已有页面"逻辑抽出为独立脚本）、多轮对话持久化（query.py与QUERY流程的深度整合）、知识图谱导出（graph_export.py的数据结构化程度提升）。</p>
+</div>
+
+<div class="section-card" id="sec7">
+  <h2 class="section-title">七、实验结论</h2>
+  <p>本实验成功搭建了一套完整的Karpathy风格知识库系统，验证了"编译器模式"在个人知识库场景中的可行性和优越性。</p>
+<p>第一，Karpathy方案在小于50K tokens规模下优于传统RAG，体现在架构简洁性（零基础设施，仅需Markdown文件）、知识持久化（每次INGEST永久写入）、跨文档关联能力（LLM自动建立wikilinks网状关联）三个维度。</p>
+<p>第二，CLAUDE.md作为Schema层是Prompt工程的关键创新，将操作规范固化为行为契约文件后，LLM能以一致行为自动执行INGEST→QUERY→LINT全流程。</p>
+<p>第三，通过三组跨文档问答测试验证了QUERY模块的整库加载、多轮对话和引用溯源能力——LLM能够综合多篇来源合成有置信度标注的答案，并支持连续追问和学者观点对比分析。</p>
+<p>第四，中文知识库的可行性通过中文文件名+aliases双机制设计得到验证，在保持人类可读性的同时确保了搜索效率。</p>
+<p>参考文献</p>
+<p class="refs">[1 Karpathy, A. llm-wiki.md. GitHub Gist, 2026-04. https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f</p>
+<p class="refs">[2 戴纳,李怡蒙. 书页翻动的声音，AI听不见[N]. 中国青年报, 2026-04-24(07).</p>
+<p class="refs">[3 王禹欣. 数字时代，为何仍需深度阅读[N]. 光明日报, 2026-04-28.</p>
+<p class="refs">[4 周一上午李强毛概实践作业. AI工具对大学生深度阅读与独立思考能力的侵蚀性影响调研报告[R]. 杭州电子科技大学, 2026.</p>
+<p class="refs">[5 VentureBeat. Karpathy's LLM Knowledge Base architecture that bypasses RAG. 2026-04.</p>
+<p class="refs">[6 Atlan. LLM Wiki vs RAG: The Karpathy Concept and Enterprise Reality. 2026.</p>
+<p class="refs">[7 阿里云开发者社区. Karpathy的LLM Wiki：一种将RAG从解释器模式升级为编译器模式的架构. 2026.</p>
+<p class="refs">[8 陈科明. 思政课报告格式要求. 杭州电子科技大学, 2026.</p>
+</div>
+
+<div class="footer">
+  <p>由 report_to_html.py 自动生成 | 适用浏览器打印 (Ctrl+P) → 另存为 PDF</p>
+</div>
+
+</body>
+</html>

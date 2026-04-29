@@ -3,5 +3,9 @@
   "copy-document-as-html",
   "copy-image",
   "web-clipper-screenshot",
-  "dataview"
+  "dataview",
+  "templater",
+  "omnisearch",
+  "darlal-switcher-plus",
+  "templater-obsidian"
 ]
