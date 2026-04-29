@@ -163,9 +163,11 @@ def md_to_html(md_text: str) -> str:
 
 # ── File Collection ────────────────────────────────────────────────────────
 
+REPORT_DIR = VAULT / "产出"
+
 def collect_pages() -> list[tuple[Path, str, dict, str]]:
     """
-    Collect all wiki/ content files.
+    Collect all wiki/ content files + 产出/实验报告.md.
     Returns list of (path, relative_path_str, metadata, body_markdown).
     """
     pages = []
@@ -179,6 +181,14 @@ def collect_pages() -> list[tuple[Path, str, dict, str]]:
         raw = p.read_text(encoding="utf-8", errors="replace")
         body, meta = strip_frontmatter(raw)
         pages.append((p, str(rel.as_posix()), meta, body))
+
+    # Also include 产出/实验报告.md if it exists
+    report_md = REPORT_DIR / "实验报告.md"
+    if report_md.exists():
+        raw = report_md.read_text(encoding="utf-8", errors="replace")
+        body, meta = strip_frontmatter(raw)
+        pages.append((report_md, "产出/实验报告", meta, body))
+
     return pages
 
 
